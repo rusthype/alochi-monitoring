@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter_test/flutter_test.dart';
@@ -347,6 +348,199 @@ void main() {
           }),
           throwsA(isA<SocketException>()));
       expect(File(path).existsSync(), isFalse);
+    });
+  });
+
+  group('UZ mirror + parallel download', () {
+    const name = 'AlochiMonitoring-1.0.174-Update.exe';
+    const mirror = 'https://dl.alochi.org/monitoring/$name';
+
+    test('isAllowedMirrorUrl accepts only the exact pinned file', () {
+      expect(isAllowedMirrorUrl(mirror, name), isTrue);
+      expect(isAllowedMirrorUrl(mirror, 'Other.exe'), isFalse);
+      expect(isAllowedMirrorUrl('http://dl.alochi.org/monitoring/$name', name),
+          isFalse);
+      expect(
+          isAllowedMirrorUrl('https://evil.example/monitoring/$name', name),
+          isFalse);
+      expect(isAllowedMirrorUrl('https://dl.alochi.org/apk/$name', name),
+          isFalse);
+      expect(
+          isAllowedMirrorUrl(
+              'https://dl.alochi.org/monitoring/../apk/$name', name),
+          isFalse);
+      expect(isAllowedMirrorUrl('$mirror?x=1', name), isFalse);
+      expect(isAllowedMirrorUrl('https://dl.alochi.org:8443/monitoring/$name',
+          name), isFalse);
+      expect(isAllowedMirrorUrl('https://a@dl.alochi.org/monitoring/$name',
+          name), isFalse);
+      expect(isAllowedMirrorUrl(mirror, '../$name'), isFalse);
+    });
+
+    test('manifest keeps a valid mirror_url and drops a mismatched one', () {
+      Map<String, dynamic> m(String mirrorUrl) => {
+            'version': '1.0.174',
+            'url':
+                'https://github.com/rusthype/alochi-monitoring/releases/download/latest/$name',
+            'mirror_url': mirrorUrl,
+          };
+      expect(parseUpdateManifest(m(mirror), '1.0.173')!.mirrorUrl, mirror);
+      expect(
+          parseUpdateManifest(
+                  m('https://dl.alochi.org/monitoring/Other.exe'), '1.0.173')!
+              .mirrorUrl,
+          isNull);
+      expect(
+          parseUpdateManifest({
+            'version': '1.0.174',
+            'url':
+                'https://github.com/rusthype/alochi-monitoring/releases/download/latest/$name',
+          }, '1.0.173')!
+              .mirrorUrl,
+          isNull);
+    });
+
+    group('downloadVerified order', () {
+      late Directory tmp;
+      late String path;
+      final bytes = utf8.encode('installer-bytes');
+      final hex = crypto.sha256.convert(bytes).toString();
+      final urls = <String>[];
+      final info = UpdateInfo(
+        latestVersion: '1.0.174',
+        currentVersion: '1.0.173',
+        downloadUrl:
+            'https://github.com/rusthype/alochi-monitoring/releases/download/latest/$name',
+        sha256: hex,
+      );
+
+      setUp(() {
+        tmp = Directory.systemTemp.createTempSync('upd_');
+        path = '${tmp.path}/Update.exe';
+        urls.clear();
+      });
+      tearDown(() => tmp.deleteSync(recursive: true));
+
+      Future<void> run(Future<void> Function(String url, String savePath) f) =>
+          downloadVerified(info, path, mirrorUrl: mirror,
+              download: (url, savePath, {onProgress}) {
+            urls.add(url);
+            return f(url, savePath);
+          });
+
+      test('mirror is used first and GitHub is not touched', () async {
+        await run((u, p) => File(p).writeAsBytes(bytes));
+        expect(urls, [mirror]);
+        expect(File(path).existsSync(), isTrue);
+      });
+
+      test('mirror error falls back to GitHub', () async {
+        await run((u, p) async {
+          if (u == mirror) throw const SocketException('down');
+          await File(p).writeAsBytes(bytes);
+        });
+        expect(urls, [mirror, info.downloadUrl]);
+        expect(File(path).existsSync(), isTrue);
+      });
+
+      test('wrong bytes from the mirror fall back to GitHub', () async {
+        await run((u, p) =>
+            File(p).writeAsBytes(u == mirror ? [9, 9, 9] : bytes));
+        expect(urls, [mirror, info.downloadUrl]);
+        expect(File(path).readAsBytesSync(), bytes);
+      });
+
+      test('both bad: refused, nothing left on disk', () async {
+        await expectLater(run((u, p) => File(p).writeAsBytes([9])),
+            throwsA(isA<UpdateIntegrityException>()));
+        expect(File(path).existsSync(), isFalse);
+      });
+
+      test('a mirror url for another file is ignored', () async {
+        await downloadVerified(info, path,
+            mirrorUrl: 'https://dl.alochi.org/monitoring/Other.exe',
+            download: (url, savePath, {onProgress}) {
+          urls.add(url);
+          return File(savePath).writeAsBytes(bytes);
+        });
+        expect(urls, [info.downloadUrl]);
+      });
+    });
+
+    test('splitRanges covers every byte exactly once', () {
+      for (final total in [1, 3, 4, 5, 1000003, 40028848]) {
+        final r = splitRanges(total, 4);
+        expect(r.length, total < 4 ? total : 4);
+        expect(r.first[0], 0);
+        expect(r.last[1], total - 1);
+        for (var i = 1; i < r.length; i++) {
+          expect(r[i][0], r[i - 1][1] + 1);
+        }
+      }
+      expect(splitRanges(0, 4), isEmpty);
+    });
+
+    group('4-piece download against a real range server', () {
+      late HttpServer server;
+      late Directory tmp;
+      late Uint8List data;
+      var rangeRequests = 0;
+      var failFirstPiece = false;
+
+      setUp(() async {
+        tmp = Directory.systemTemp.createTempSync('upd_');
+        data = Uint8List.fromList(
+            List.generate(9 * 1024 * 1024 + 7, (i) => (i * 31 + 7) & 0xff));
+        rangeRequests = 0;
+        failFirstPiece = false;
+        server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((req) async {
+          final h = req.headers.value('range');
+          final m = h == null ? null : RegExp(r'bytes=(\d+)-(\d+)').firstMatch(h);
+          if (m == null) {
+            req.response.add(data);
+            await req.response.close();
+            return;
+          }
+          rangeRequests++;
+          final a = int.parse(m.group(1)!);
+          final b = int.parse(m.group(2)!);
+          if (failFirstPiece && a > 0) {
+            failFirstPiece = false;
+            req.response.statusCode = 503;
+            await req.response.close();
+            return;
+          }
+          req.response
+            ..statusCode = 206
+            ..headers.set('content-range', 'bytes $a-$b/${data.length}')
+            ..add(data.sublist(a, b + 1));
+          await req.response.close();
+        });
+      });
+      tearDown(() async {
+        await server.close(force: true);
+        tmp.deleteSync(recursive: true);
+      });
+
+      test('file is identical and uses ranges', () async {
+        final out = '${tmp.path}/f.bin';
+        var last = 0.0;
+        await downloadOnceForTest(
+            'http://127.0.0.1:${server.port}/f.bin', out,
+            onProgress: (p) => last = p);
+        expect(File(out).readAsBytesSync(), data);
+        expect(rangeRequests, greaterThanOrEqualTo(5)); // probe + 4 pieces
+        expect(last, 1.0);
+      });
+
+      test('a 503 on one piece is retried and the file still matches',
+          () async {
+        failFirstPiece = true;
+        final out = '${tmp.path}/f.bin';
+        await downloadOnceForTest('http://127.0.0.1:${server.port}/f.bin', out);
+        expect(File(out).readAsBytesSync(), data);
+      });
     });
   });
 

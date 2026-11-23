@@ -146,6 +146,12 @@ Future<void> _downloadWithRetry(
   }
 }
 
+/// One download attempt without retries or the curl fallback (tests only).
+@visibleForTesting
+Future<void> downloadOnceForTest(String url, String savePath,
+        {Function(double)? onProgress}) =>
+    _downloadOnce(url, savePath, onProgress);
+
 Future<void> _downloadOnce(
   String url,
   String savePath,
@@ -160,6 +166,17 @@ Future<void> _downloadOnce(
 
   final client = http.Client();
   try {
+    // Fast path: 4 byte ranges at once. Any probe problem (no range support,
+    // odd redirect, tiny file) quietly falls through to the single stream.
+    _RangeProbe? probe;
+    try {
+      probe = await _probeRange(client, url);
+    } catch (_) {}
+    if (probe != null && probe.total >= _parallelMinBytes) {
+      await _downloadParallel(client, probe, savePath, onProgress);
+      return;
+    }
+
     final request = http.Request('GET', Uri.parse(url))
       ..followRedirects = true
       ..maxRedirects = 10;
@@ -203,6 +220,143 @@ Future<void> _downloadOnce(
     }
   } finally {
     client.close();
+  }
+}
+
+/// Number of byte ranges fetched at once, and the size under which a single
+/// stream is used. The mirror caps each connection at 5 MB/s, so 4 pieces ~20 MB/s.
+const int _parallelPieces = 4;
+const int _parallelMinBytes = 4 * 1024 * 1024;
+const int _parallelMaxBytes = 500 * 1024 * 1024;
+
+/// Inclusive [start, end] byte ranges that cover [total] bytes in at most
+/// [pieces] near-equal parts.
+@visibleForTesting
+List<List<int>> splitRanges(int total, int pieces) {
+  if (total <= 0) return const [];
+  final n = pieces < 1 ? 1 : (pieces > total ? total : pieces);
+  final base = total ~/ n;
+  final extra = total % n;
+  final out = <List<int>>[];
+  var start = 0;
+  for (var i = 0; i < n; i++) {
+    final len = base + (i < extra ? 1 : 0);
+    out.add([start, start + len - 1]);
+    start += len;
+  }
+  return out;
+}
+
+class _RangeProbe {
+  final Uri url;
+  final int total;
+  const _RangeProbe(this.url, this.total);
+}
+
+/// Follows redirects by hand (https only, 6 hops) with a `Range: bytes=0-0`
+/// request to find the final URL and the file size. Null = ranges not usable.
+Future<_RangeProbe?> _probeRange(http.Client client, String url) async {
+  var uri = Uri.parse(url);
+  for (var hop = 0; hop < 6; hop++) {
+    final req = http.Request('GET', uri)
+      ..followRedirects = false
+      ..headers['Range'] = 'bytes=0-0';
+    final res = await client.send(req).timeout(const Duration(seconds: 20));
+    await res.stream.drain<void>();
+    if (res.isRedirect) {
+      final loc = res.headers['location'];
+      if (loc == null) return null;
+      uri = uri.resolve(loc);
+      if (uri.scheme != 'https') return null;
+      continue;
+    }
+    if (res.statusCode != 206) return null;
+    final m = RegExp(r'^bytes 0-0/(\d+)$')
+        .firstMatch(res.headers['content-range'] ?? '');
+    if (m == null) return null;
+    final total = int.parse(m.group(1)!);
+    if (total <= 0 || total > _parallelMaxBytes) return null;
+    return _RangeProbe(uri, total);
+  }
+  return null;
+}
+
+/// Fetches [probe.total] bytes as [_parallelPieces] concurrent ranges into
+/// [savePath]. A piece retries (resuming where it stopped) up to 3 times, which
+/// also covers the mirror answering 503/429 when its per-IP limit is hit.
+/// ponytail: no resume across app restarts; add if 20 MB updates still fail on bad links.
+Future<void> _downloadParallel(http.Client client, _RangeProbe probe,
+    String savePath, Function(double)? onProgress) async {
+  final raf = await File(savePath).open(mode: FileMode.write);
+  var aborted = false; // set when one piece gave up: the others stop retrying
+  try {
+    await raf.truncate(probe.total);
+    // All pieces share one file handle: serialize seek+write.
+    var tail = Future<void>.value();
+    Future<void> writeAt(int offset, List<int> data) {
+      final next = tail.then((_) async {
+        await raf.setPosition(offset);
+        await raf.writeFrom(data);
+      });
+      tail = next.catchError((_) {});
+      return next;
+    }
+
+    var received = 0;
+    var lastEmit = 0.0;
+    var lastEmitTime = DateTime.fromMillisecondsSinceEpoch(0);
+    void progress() {
+      if (onProgress == null) return;
+      final p = received / probe.total;
+      final now = DateTime.now();
+      if (p - lastEmit >= 0.01 ||
+          now.difference(lastEmitTime).inMilliseconds >= 100 ||
+          p >= 1.0) {
+        lastEmit = p;
+        lastEmitTime = now;
+        onProgress(p);
+      }
+    }
+
+    Future<void> piece(int start, int end) async {
+      var pos = start;
+      for (var attempt = 1;; attempt++) {
+        try {
+          final req = http.Request('GET', probe.url)
+            ..followRedirects = false
+            ..headers['Range'] = 'bytes=$pos-$end';
+          final res =
+              await client.send(req).timeout(const Duration(seconds: 20));
+          if (res.statusCode != 206) {
+            await res.stream.drain<void>();
+            throw HttpException('range request failed: ${res.statusCode}');
+          }
+          await for (final chunk
+              in res.stream.timeout(_downloadChunkTimeout)) {
+            if (pos + chunk.length > end + 1) {
+              throw const HttpException('range response too long');
+            }
+            await writeAt(pos, chunk);
+            pos += chunk.length;
+            received += chunk.length;
+            progress();
+          }
+          if (pos != end + 1) throw const HttpException('range cut short');
+          return;
+        } catch (_) {
+          if (aborted || attempt >= 3) rethrow;
+          await Future.delayed(Duration(seconds: attempt));
+        }
+      }
+    }
+
+    await Future.wait([
+      for (final r in splitRanges(probe.total, _parallelPieces))
+        piece(r[0], r[1]),
+    ]);
+  } finally {
+    aborted = true;
+    await raf.close();
   }
 }
 
@@ -265,6 +419,32 @@ bool isAllowedUpdateUrl(String url) {
   return _allowedUpdateHosts.contains(uri.host.toLowerCase());
 }
 
+/// The UZ mirror that serves the same release files from inside Uzbekistan
+/// (the GitHub CDN is slow from there). Tried first; GitHub stays the fallback.
+const String _mirrorHost = 'dl.alochi.org';
+final RegExp _fileNameShape = RegExp(r'^[A-Za-z0-9._-]+$');
+
+/// True only for `https://dl.alochi.org/monitoring/<expectedName>` (no query,
+/// no fragment, no other path). [expectedName] is the file name of the GitHub
+/// `url`, so a manifest cannot point the mirror at some other file; the SHA-256
+/// is still checked on whatever the mirror returns.
+@visibleForTesting
+bool isAllowedMirrorUrl(String url, String expectedName) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.scheme != 'https') return false;
+  if (uri.host.toLowerCase() != _mirrorHost || uri.hasPort) return false;
+  if (uri.hasQuery || uri.hasFragment || uri.userInfo.isNotEmpty) return false;
+  if (!_fileNameShape.hasMatch(expectedName)) return false;
+  final seg = uri.pathSegments;
+  return seg.length == 2 && seg[0] == 'monitoring' && seg[1] == expectedName;
+}
+
+/// File name (last path segment) of [url], or '' when it has none.
+String _urlFileName(String url) {
+  final seg = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+  return seg.isEmpty ? '' : seg.last;
+}
+
 /// The downloaded installer was refused (disallowed URL or hash mismatch).
 /// Never shown to the user: the dialog falls back to its generic localized
 /// message and the detail goes to the update log.
@@ -301,6 +481,7 @@ String? _normalizeSha256(String? raw) {
 Future<void> downloadVerified(
   UpdateInfo info,
   String savePath, {
+  String? mirrorUrl,
   Function(double)? onProgress,
   Future<void> Function(String url, String savePath,
           {Function(double)? onProgress})
@@ -311,8 +492,9 @@ Future<void> downloadVerified(
         'download url not allowed: ${Uri.tryParse(info.downloadUrl)?.host}');
   }
   final expected = _normalizeSha256(info.sha256);
-  try {
-    await download(info.downloadUrl, savePath, onProgress: onProgress);
+
+  Future<void> fetchAndCheck(String url) async {
+    await download(url, savePath, onProgress: onProgress);
     if (expected == null) {
       if (!_loggedNoHash) {
         _loggedNoHash = true;
@@ -327,6 +509,23 @@ Future<void> downloadVerified(
       throw UpdateIntegrityException(
           'sha256 mismatch (expected $expected, got $actual)');
     }
+  }
+
+  try {
+    // Mirror first. Any failure (HTTP, timeout, wrong hash) just means
+    // "use GitHub": the bad file is deleted and the original path runs.
+    if (mirrorUrl != null &&
+        isAllowedMirrorUrl(mirrorUrl, _urlFileName(info.downloadUrl))) {
+      try {
+        await fetchAndCheck(mirrorUrl);
+        return;
+      } catch (e) {
+        debugPrint('UpdateService: mirror download failed, using GitHub: $e');
+        await _deleteQuietly(savePath);
+        ErrorLog.record(e, 'update:mirror-fallback');
+      }
+    }
+    await fetchAndCheck(info.downloadUrl);
   } catch (_) {
     await _deleteQuietly(savePath);
     rethrow;
@@ -391,6 +590,13 @@ UpdateInfo? parseUpdateManifest(Object? decoded, String currentVersion) {
       debHash is String &&
       debHash.trim().isNotEmpty;
 
+  // Optional UZ-mirror copies of the same files. Dropped unless they name
+  // exactly the same file name on the pinned mirror host.
+  String? mirrorOf(Object? raw, String githubUrl) =>
+      raw is String && isAllowedMirrorUrl(raw, _urlFileName(githubUrl))
+          ? raw
+          : null;
+
   // Optional display-only metadata; a missing or malformed value is simply
   // unknown, never a reason to reject the update.
   final pub = decoded['pub_date'];
@@ -403,6 +609,9 @@ UpdateInfo? parseUpdateManifest(Object? decoded, String currentVersion) {
     sha256: hash?.toString(),
     debUrl: hasDeb ? debUrl : null,
     debSha256: hasDeb ? debHash : null,
+    mirrorUrl: mirrorOf(decoded['mirror_url'], downloadUrl),
+    debMirrorUrl:
+        hasDeb ? mirrorOf(decoded['deb_mirror_url'], debUrl) : null,
     releasedAt: pub is String ? DateTime.tryParse(pub) : null,
     sizeBytes: size is num && size > 0 ? size.toInt() : null,
   );
@@ -424,6 +633,11 @@ class UpdateInfo {
   final String? debUrl;
   final String? debSha256;
 
+  /// Optional UZ-mirror URL of the main file / of the .deb (see
+  /// [isAllowedMirrorUrl]). Tried before the GitHub URL.
+  final String? mirrorUrl;
+  final String? debMirrorUrl;
+
   /// Release date from the manifest's optional `pub_date`; null when absent
   /// or unparseable. Display-only.
   final DateTime? releasedAt;
@@ -439,6 +653,8 @@ class UpdateInfo {
     this.sha256,
     this.debUrl,
     this.debSha256,
+    this.mirrorUrl,
+    this.debMirrorUrl,
     this.releasedAt,
     this.sizeBytes,
   });
@@ -615,7 +831,8 @@ class UpdateService {
       // openReleasePage() and reports failure to the caller.
       // Host-pinned and (when the manifest has a sha256) hash-verified; a
       // refused or partial file is deleted by downloadVerified.
-      await downloadVerified(info, savePath, onProgress: onProgress);
+      await downloadVerified(info, savePath,
+          mirrorUrl: info.mirrorUrl, onProgress: onProgress);
 
       // Launch installer with UAC elevation.
       // InnoSetup's installer.iss has PrivilegesRequired=admin, so the
@@ -705,6 +922,7 @@ try {
           sha256: info.debSha256,
         ),
         path,
+        mirrorUrl: info.debMirrorUrl,
         onProgress: onProgress,
       );
 
@@ -753,7 +971,8 @@ try {
 
       // Retries the whole transfer (up to _maxAttempts times) on a stalled
       // or dropped connection — see _downloadWithRetry.
-      await downloadVerified(info, dmgPath, onProgress: onProgress);
+      await downloadVerified(info, dmgPath,
+          mirrorUrl: info.mirrorUrl, onProgress: onProgress);
 
       // Create a shell script to mount, copy, unmount, and relaunch.
       // Every step that can fail is checked explicitly and logged: silently
