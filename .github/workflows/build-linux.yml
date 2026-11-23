@@ -185,8 +185,11 @@ jobs:
           DEB_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/${DEB}"
           DEB_SHA256=$(sha256sum "$DEB" | awk '{print $1}')
           DEB_SIZE=$(stat -c%s "$DEB")
-          printf '{"version": "%s", "pub_date": "%s", "url": "%s", "sha256": "%s", "size": %s, "deb_url": "%s", "deb_sha256": "%s", "deb_size": %s}\n' \
-            "$VERSION" "$PUB_DATE" "$URL" "$SHA256" "$SIZE" "$DEB_URL" "$DEB_SHA256" "$DEB_SIZE" > latest-linux.json
+          # Same files on the UZ mirror (uploaded by mirror-latest.yml); the
+          # client tries them first and falls back to the GitHub urls.
+          MIRROR="https://dl.alochi.org/monitoring"
+          printf '{"version": "%s", "pub_date": "%s", "url": "%s", "sha256": "%s", "size": %s, "deb_url": "%s", "deb_sha256": "%s", "deb_size": %s, "mirror_url": "%s/alochi-monitoring-linux-x64.tar.gz", "deb_mirror_url": "%s/%s"}\n' \
+            "$VERSION" "$PUB_DATE" "$URL" "$SHA256" "$SIZE" "$DEB_URL" "$DEB_SHA256" "$DEB_SIZE" "$MIRROR" "$MIRROR" "$DEB" > latest-linux.json
           echo "latest-linux.json:"
           cat latest-linux.json
 

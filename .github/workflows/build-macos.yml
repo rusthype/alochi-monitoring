@@ -126,8 +126,11 @@ jobs:
           # DMG digest: update_service.dart verifies it before installing.
           SHA256=$(shasum -a 256 alochi-monitoring.dmg | awk '{print $1}')
           SIZE=$(stat -f%z alochi-monitoring.dmg)
+          # Same file on the UZ mirror (uploaded by release-notes.yml); the
+          # client tries it first and falls back to "url".
+          MIRROR="https://dl.alochi.org/monitoring/alochi-monitoring.dmg"
           cat > latest-macos.json << JSON
-          {"version": "$VERSION", "pub_date": "$PUB_DATE", "url": "$URL", "sha256": "$SHA256", "size": $SIZE}
+          {"version": "$VERSION", "pub_date": "$PUB_DATE", "url": "$URL", "sha256": "$SHA256", "size": $SIZE, "mirror_url": "$MIRROR"}
           JSON
           echo "latest-macos.json:"
           cat latest-macos.json

@@ -155,6 +155,16 @@ jobs:
             if (Test-Path $exePath) {
               Copy-Item $exePath ".\$exeName"
               Write-Host "Installer OK: $exeName"
+              # Slim installer for in-app updates (no vc_redist, about half the
+              # size). Best effort: the manifest falls back to Setup.exe.
+              & $iscc /DMyAppVersion=$v /DNoRedist "windows\installer.iss"
+              $updName = "AlochiMonitoring-$v-Update.exe"
+              if (Test-Path "windows\installer_output\$updName") {
+                Copy-Item "windows\installer_output\$updName" ".\$updName"
+                Write-Host "Update installer OK: $updName"
+              } else {
+                Write-Host "::warning::slim update installer was not produced"
+              }
               echo "installer_name=$exeName" >> $env:GITHUB_OUTPUT
               echo "installer_version=$v" >> $env:GITHUB_OUTPUT
             } else {
@@ -177,25 +187,27 @@ jobs:
           $pfx = "$env:RUNNER_TEMP\sign.pfx"
           if (-not (Test-Path $pfx)) { [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64)) }
           $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1 -ExpandProperty FullName
-          Get-ChildItem -Path . -Filter "AlochiMonitoring-*-Setup.exe" | ForEach-Object { & $signtool sign /f $pfx /p $env:SIGNING_PFX_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName; Write-Host ("Imzolandi: " + $_.Name) }
+          Get-ChildItem -Path . -Filter "AlochiMonitoring-*.exe" | ForEach-Object { & $signtool sign /f $pfx /p $env:SIGNING_PFX_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName; Write-Host ("Imzolandi: " + $_.Name) }
 
-      - name: Verify Setup.exe signature on tagged releases
+      - name: Verify Setup.exe / Update.exe signature on tagged releases
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         run: |
-          $setupExe = Get-ChildItem -Path . -Filter "AlochiMonitoring-*-Setup.exe" | Select-Object -First 1
-          if (-not $setupExe) {
+          $exes = @(Get-ChildItem -Path . -Filter "AlochiMonitoring-*.exe")
+          if ($exes.Count -eq 0) {
             Write-Host "::error::No Setup.exe found to verify." -ForegroundColor Red
             exit 1
           }
-          $sig = Get-AuthenticodeSignature $setupExe.FullName
-          # Imzo bor bo'lsa (Valid = real cert, UnknownError/NotTrusted = self-signed chain) — OK.
-          # Faqat butunlay imzosiz (NotSigned) yoki buzilgan (HashMismatch) bo'lsa fail qil.
-          if ($sig.SignerCertificate -eq $null -or $sig.Status -eq 'HashMismatch' -or $sig.Status -eq 'NotSigned') {
-            Write-Host "::error::Tagged release Setup.exe is NOT signed or corrupted (status: $($sig.Status)) — failing." -ForegroundColor Red
-            exit 1
+          foreach ($exe in $exes) {
+            $sig = Get-AuthenticodeSignature $exe.FullName
+            # Imzo bor bo'lsa (Valid = real cert, UnknownError/NotTrusted = self-signed chain) — OK.
+            # Faqat butunlay imzosiz (NotSigned) yoki buzilgan (HashMismatch) bo'lsa fail qil.
+            if ($sig.SignerCertificate -eq $null -or $sig.Status -eq 'HashMismatch' -or $sig.Status -eq 'NotSigned') {
+              Write-Host "::error::Tagged release $($exe.Name) is NOT signed or corrupted (status: $($sig.Status)) — failing." -ForegroundColor Red
+              exit 1
+            }
+            Write-Host "OK: $($exe.Name) is signed (status: $($sig.Status))" -ForegroundColor Green
           }
-          Write-Host "OK: Setup.exe is signed (status: $($sig.Status))" -ForegroundColor Green
 
       # ── 4. SHA256 ─────────────────────────────────────────────
       - name: Calculate SHA256
@@ -225,6 +237,11 @@ jobs:
           }
           echo "setup_sha256=$setupHash" >> $env:GITHUB_OUTPUT
 
+          # Slim in-app update installer; signed before this step too.
+          $updateExe = Get-ChildItem -Path . -Filter "AlochiMonitoring-*-Update.exe" | Select-Object -First 1
+          if ($updateExe) { $updateHash = (Get-FileHash $updateExe.FullName -Algorithm SHA256).Hash } else { $updateHash = "" }
+          echo "update_sha256=$updateHash" >> $env:GITHUB_OUTPUT
+
       - name: Get version
         id: version
         shell: pwsh
@@ -242,7 +259,14 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ steps.version.outputs.version }}"
-          $setupExe = Get-ChildItem -Path . -Filter "AlochiMonitoring-*-Setup.exe" | Select-Object -First 1
+          # The in-app updater downloads the slim Update.exe when it exists
+          # (about half the size); otherwise the full Setup.exe as before.
+          $setupExe = Get-ChildItem -Path . -Filter "AlochiMonitoring-*-Update.exe" | Select-Object -First 1
+          $setupHash = "${{ steps.hashes.outputs.update_sha256 }}"
+          if (-not $setupExe) {
+            $setupExe = Get-ChildItem -Path . -Filter "AlochiMonitoring-*-Setup.exe" | Select-Object -First 1
+            $setupHash = "${{ steps.hashes.outputs.setup_sha256 }}"
+          }
           if ($setupExe) {
             $pubDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
             $url = "https://github.com/${{ github.repository }}/releases/download/latest/$($setupExe.Name)"
@@ -251,9 +275,11 @@ jobs:
               pub_date = $pubDate
               url      = $url
             }
+            # Same file on the UZ mirror (uploaded by release-notes.yml);
+            # the client tries it first and falls back to `url`.
+            $manifest['mirror_url'] = "https://dl.alochi.org/monitoring/$($setupExe.Name)"
             # Installer digest (update_service.dart verifies it before the
             # elevated launch). Setup.exe was signed BEFORE 'Calculate SHA256'.
-            $setupHash = "${{ steps.hashes.outputs.setup_sha256 }}"
             if ($setupHash) { $manifest['sha256'] = $setupHash.ToLowerInvariant() }
             # Installer size in bytes (popover shows it instantly, no HEAD request).
             $manifest['size'] = [int64]$setupExe.Length
@@ -283,6 +309,7 @@ jobs:
             alochi-monitoring-windows.zip
             alochi-monitoring-app-latest.zip
             AlochiMonitoring-*-Setup.exe
+            AlochiMonitoring-*-Update.exe
             latest-windows.json
           # No body: the 'latest' body is written once by release-notes.yml.
 
@@ -304,6 +331,7 @@ jobs:
             alochi-monitoring-windows.zip
             alochi-monitoring.msix
             AlochiMonitoring-*-Setup.exe
+            AlochiMonitoring-*-Update.exe
 
   # ── Winget manifest submit ────────────────────────────────────
   submit-winget:

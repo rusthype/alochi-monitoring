@@ -19,7 +19,13 @@ DefaultDirName={autopf}\AlochiMonitoring
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 OutputDir=installer_output
+; /DNoRedist builds the slim in-app update installer (no VC++ runtime: a PC that
+; already runs the app has it). The full Setup is for first installs.
+#ifdef NoRedist
+OutputBaseFilename=AlochiMonitoring-{#MyAppVersion}-Update
+#else
 OutputBaseFilename=AlochiMonitoring-{#MyAppVersion}-Setup
+#endif
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -38,7 +44,9 @@ Name: "desktopicon"; Description: "Desktop shortcut yaratish"; GroupDescription:
 
 [Files]
 Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+#ifndef NoRedist
 Source: "vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+#endif
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -46,7 +54,9 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
+#ifndef NoRedist
 Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Microsoft Visual C++ Runtime o'rnatilmoqda..."; Flags: waituntilterminated
+#endif
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]

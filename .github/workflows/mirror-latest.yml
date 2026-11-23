@@ -1,0 +1,134 @@
+name: Mirror latest to UZ
+
+# Copies the in-app update files of the rolling `latest` release to the UZ
+# mirror (https://dl.alochi.org/monitoring/), so schools in Uzbekistan download
+# updates from inside the country instead of over the slow GitHub CDN link.
+#
+# The manifests (latest-windows/macos/linux.json) carry `mirror_url`; the app
+# tries it first and falls back to GitHub, and always checks the SHA-256. This
+# job therefore only uploads files whose SHA-256 matches their manifest, and a
+# broken or missing mirror never fails a release (every step is fail-soft).
+#
+# One-time setup (see docs): secret MONITORING_MIRROR_SSH_KEY (private key whose
+# public half is restricted to `rrsync -wo /var/www/alochi-apk/monitoring` on
+# the mirror host) and variable MONITORING_MIRROR_KNOWN_HOSTS (host key line).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-latest
+  cancel-in-progress: true
+
+env:
+  MIRROR_SSH_HOST: 198.163.206.64
+  MIRROR_SSH_PORT: '2222'
+  MIRROR_SSH_USER: alochi-deployer
+  MIRROR_HTTP_BASE: https://dl.alochi.org/monitoring
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check mirror credentials
+        id: creds
+        env:
+          KEY: ${{ secrets.MONITORING_MIRROR_SSH_KEY }}
+          KNOWN: ${{ vars.MONITORING_MIRROR_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KNOWN" ]; then
+            echo "::warning::mirror credentials are not configured; skipping the UZ mirror"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Wait (bounded) until each platform manifest on `latest` shows this
+      # commit's version, then collect the files each one names.
+      - name: Collect verified files
+        if: steps.creds.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          VERSION=$(grep -E '^version:' pubspec.yaml | head -1 | sed -E 's/version:[[:space:]]*//; s/\+.*//' | tr -d '[:space:]')
+          echo "pubspec version: ${VERSION}"
+          mkdir -p out manifests
+          declare -A READY=()
+          DEADLINE=$((SECONDS + 50 * 60))
+          while true; do
+            for p in windows macos linux; do
+              [ -n "${READY[$p]:-}" ] && continue
+              M="manifests/latest-${p}.json"
+              if gh release download latest --repo "$GITHUB_REPOSITORY" --pattern "latest-${p}.json" --dir manifests --clobber 2>/dev/null \
+                 && [ "$(jq -r .version "$M")" = "$VERSION" ]; then
+                READY[$p]=1
+              fi
+            done
+            [ ${#READY[@]} -eq 3 ] && break
+            [ "$SECONDS" -ge "$DEADLINE" ] && break
+            echo "waiting 60s, ready: ${!READY[*]}"
+            sleep 60
+          done
+
+          : > files.txt
+          for p in "${!READY[@]}"; do
+            M="manifests/latest-${p}.json"
+            # name|sha256 pairs: the main file and, for Linux, the .deb.
+            {
+              jq -r '"\(.url | split("/") | last)|\(.sha256)"' "$M"
+              jq -r 'select(.deb_url != null) | "\(.deb_url | split("/") | last)|\(.deb_sha256)"' "$M"
+            } | while IFS='|' read -r name sha; do
+              [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::warning::skipping odd file name"; continue; }
+              [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "::warning::${name}: no valid sha256 in manifest"; continue; }
+              if gh release download latest --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir out --clobber \
+                 && [ "$(sha256sum "out/$name" | cut -d' ' -f1)" = "$sha" ]; then
+                echo "$name|$sha" >> files.txt
+              else
+                echo "::warning::${name}: download or sha256 check failed, not mirrored"
+                rm -f "out/$name"
+              fi
+            done
+          done
+          echo "files to mirror:"; cat files.txt
+
+      - name: Upload to the mirror
+        if: steps.creds.outputs.ok == 'true'
+        env:
+          KEY: ${{ secrets.MONITORING_MIRROR_SSH_KEY }}
+          KNOWN: ${{ vars.MONITORING_MIRROR_KNOWN_HOSTS }}
+        run: |
+          set -uo pipefail
+          [ -s files.txt ] || { echo "nothing to mirror"; exit 0; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/mirror_key && chmod 600 ~/.ssh/mirror_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/mirror_known_hosts
+          # The destination is relative: the key is restricted to rrsync -wo <dir>.
+          rsync -t --partial --timeout=120 \
+            -e "ssh -p ${MIRROR_SSH_PORT} -i ~/.ssh/mirror_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/mirror_known_hosts -o StrictHostKeyChecking=yes" \
+            out/* "${MIRROR_SSH_USER}@${MIRROR_SSH_HOST}:" || { echo "::warning::rsync to the mirror failed"; exit 0; }
+
+      # Fetch each file back over public HTTPS and compare the digest.
+      - name: Verify over HTTPS
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          set -uo pipefail
+          [ -s files.txt ] || exit 0
+          while IFS='|' read -r name sha; do
+            got=$(curl -fsSL --max-time 300 "${MIRROR_HTTP_BASE}/${name}" | sha256sum | cut -d' ' -f1)
+            if [ "$got" = "$sha" ]; then
+              echo "OK ${name}" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::${name}: mirror copy does not match (clients will fall back to GitHub)"
+              echo "MISMATCH ${name}" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done < files.txt
