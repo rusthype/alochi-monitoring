@@ -13,3 +13,9 @@ build/
 manifests/
 graphify-out/
 .worktrees/
+
+# Plan/spec hujjatlari faqat lokal qoladi
+docs/plans/
+docs/specs/
+docs/superpowers/
+.planning/
