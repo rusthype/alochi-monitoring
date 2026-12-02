@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../../core/locale/locale_provider.dart';
 import '../../../core/utils/student_name_formatter.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../data/diagnostic_school_list.dart';
 import 'diagnostic_widgets.dart';
@@ -28,7 +29,7 @@ class SchoolPickerFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: AppPalette.of(context).bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -175,6 +176,7 @@ class _SchoolPickerBodyState extends State<SchoolPickerBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
     final locale = ProviderScope.containerOf(
       context,
       listen: false,
@@ -220,16 +222,28 @@ class _SchoolPickerBodyState extends State<SchoolPickerBody> {
         if (showSearch)
           TextField(
             onChanged: (v) => setState(() => _query = v),
-            style: const TextStyle(fontSize: 18),
+            style: TextStyle(fontSize: 18, color: pal.text1),
             decoration: InputDecoration(
               hintText: l10n.diagnosticSchoolSearchHint,
-              prefixIcon: const Icon(Icons.search_rounded),
+              hintStyle: TextStyle(fontSize: 14, color: pal.ink3),
+              prefixIcon: Icon(Icons.search_rounded, color: pal.ink3),
               filled: true,
-              fillColor: AppColors.surface,
-              contentPadding: const EdgeInsets.symmetric(vertical: 18),
+              fillColor: pal.surface,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+              // Explicit enabled/focused borders: the theme's
+              // InputDecorationTheme would otherwise win over `border`.
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: const BorderSide(color: AppColors.border),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: pal.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: pal.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.brand, width: 2),
               ),
             ),
           ),
@@ -259,7 +273,7 @@ class _SchoolPickerBodyState extends State<SchoolPickerBody> {
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Text(
               l10n.diagnosticSchoolNoMatches,
-              style: const TextStyle(fontSize: 16, color: AppColors.ink3),
+              style: TextStyle(fontSize: 16, color: pal.ink3),
             ),
           ),
         if (pinned != null) ...[
@@ -274,10 +288,10 @@ class _SchoolPickerBodyState extends State<SchoolPickerBody> {
                 k.isEmpty
                     ? l10n.diagnosticSchoolOther
                     : toDisplayScript(k, locale),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.ink2,
+                  color: pal.ink2,
                 ),
               ),
             ),

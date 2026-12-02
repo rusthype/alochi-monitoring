@@ -20,6 +20,7 @@ import '../../core/services/toast_service.dart';
 import '../../shared/widgets/add_student_dialog.dart';
 import '../../shared/widgets/pending_results_chip.dart';
 import '../../shared/widgets/pill_top_bar.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 import '../diagnostic/widgets/school_picker_body.dart'
     show SchoolPickerErrorBanner;
@@ -621,6 +622,8 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSmall = MediaQuery.of(context).size.width < 800;
 
     final filteredStudents = _searchQuery.isEmpty
@@ -651,7 +654,7 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
           ),
         },
         child: Scaffold(
-          backgroundColor: AppColors.pageBg,
+          backgroundColor: pal.pageBg,
           body: Stack(
             children: [
               // Background noise
@@ -691,7 +694,7 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                     fontWeight: FontWeight.w900,
                                     height: 1.1,
                                     letterSpacing: -1,
-                                    color: AppColors.ink1,
+                                    color: pal.text1,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -699,8 +702,8 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                   if (_groups.isNotEmpty)
                                     Text(
                                       l10n.selectGroup,
-                                      style: const TextStyle(
-                                          fontSize: 16, color: AppColors.ink2),
+                                      style: TextStyle(
+                                          fontSize: 16, color: pal.ink2),
                                     ),
                                   const SizedBox(height: 16),
                                   if (_loadingGroups)
@@ -735,13 +738,13 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                               color: selected
                                                   ? AppColors.brand
                                                       .withValues(alpha: 0.1)
-                                                  : Colors.white,
+                                                  : pal.surface,
                                               borderRadius:
                                                   BorderRadius.circular(10),
                                               border: Border.all(
                                                 color: selected
                                                     ? AppColors.brand
-                                                    : AppColors.border,
+                                                    : pal.border,
                                               ),
                                             ),
                                             child: Text(
@@ -749,7 +752,7 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                               style: TextStyle(
                                                 color: selected
                                                     ? AppColors.brand
-                                                    : AppColors.ink1,
+                                                    : pal.text1,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
@@ -785,15 +788,15 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                           hintText: l10n.searchStudents,
                                           prefixIcon: const Icon(Icons.search),
                                           filled: true,
-                                          fillColor: Colors.white,
+                                          fillColor: pal.fieldFill,
                                           contentPadding:
                                               const EdgeInsets.symmetric(
                                                   horizontal: 14, vertical: 12),
                                           border: OutlineInputBorder(
                                             borderRadius:
                                                 BorderRadius.circular(10),
-                                            borderSide: const BorderSide(
-                                                color: AppColors.border),
+                                            borderSide:
+                                                BorderSide(color: pal.border),
                                           ),
                                         ),
                                       ),
@@ -849,13 +852,13 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                                   color: selected
                                                       ? AppColors.brand
                                                           .withValues(alpha: 0.1)
-                                                      : Colors.white,
+                                                      : pal.surface,
                                                   borderRadius:
                                                       BorderRadius.circular(10),
                                                   border: Border.all(
                                                     color: selected
                                                         ? AppColors.brand
-                                                        : AppColors.border,
+                                                        : pal.border,
                                                   ),
                                                 ),
                                                 alignment: Alignment.center,
@@ -864,7 +867,7 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                                   style: TextStyle(
                                                     color: selected
                                                         ? AppColors.brand
-                                                        : AppColors.ink1,
+                                                        : pal.text1,
                                                     fontWeight: FontWeight.bold,
                                                   ),
                                                 ),
@@ -1098,8 +1101,8 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          AppColors.pageBg.withValues(alpha: 0),
-                          AppColors.pageBg,
+                          pal.pageBg.withValues(alpha: 0),
+                          pal.pageBg,
                         ],
                         stops: const [0.0, 0.4],
                       ),
@@ -1128,8 +1131,11 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                             duration: const Duration(milliseconds: 200),
                             height: 56,
                             decoration: BoxDecoration(
-                              color:
-                                  _canStart ? AppColors.ink1 : AppColors.border,
+                              // Dark pill with white text: stays dark-ish in dark
+                              // mode too (pal.text1 would be near-white there).
+                              color: _canStart
+                                  ? (isDark ? pal.ink3 : AppColors.ink1)
+                                  : pal.border,
                               borderRadius: BorderRadius.circular(30),
                               boxShadow: _canStart
                                   ? [
@@ -1246,7 +1252,7 @@ class _StudentCardState extends State<_StudentCard> {
           value: 'copy',
           child: Row(
             children: [
-              const Icon(Icons.copy, size: 18, color: AppColors.ink2),
+              Icon(Icons.copy, size: 18, color: AppPalette.of(context).ink2),
               const SizedBox(width: 8),
               Text(AppLocalizations.of(context)!.copyName),
             ],
@@ -1269,6 +1275,8 @@ class _StudentCardState extends State<_StudentCard> {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
       label: widget.name,
@@ -1290,14 +1298,14 @@ class _StudentCardState extends State<_StudentCard> {
                 color: widget.isSelected
                     ? AppColors.brand.withValues(alpha: 0.05)
                     : _isHovered
-                    ? const Color(0xFFF0F0F0)
-                    : AppColors.pageBg,
+                    ? (isDark ? pal.hover : const Color(0xFFF0F0F0))
+                    : pal.pageBg,
                 border: Border.all(
                   color: widget.isSelected
                       ? AppColors.brand.withValues(alpha: 0.4)
                       : _isHovered
-                      ? AppColors.border.withValues(alpha: 0.8)
-                      : AppColors.border,
+                      ? pal.border.withValues(alpha: 0.8)
+                      : pal.border,
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1308,12 +1316,12 @@ class _StudentCardState extends State<_StudentCard> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: widget.isSelected ? AppColors.brand : Colors.white,
+                      color: widget.isSelected ? AppColors.brand : pal.surface,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: widget.isSelected
                             ? AppColors.brand
-                            : AppColors.border,
+                            : pal.border,
                       ),
                       boxShadow: widget.isSelected
                           ? [
@@ -1331,7 +1339,7 @@ class _StudentCardState extends State<_StudentCard> {
                       style: TextStyle(
                         color: widget.isSelected
                             ? Colors.white
-                            : AppColors.ink2,
+                            : pal.ink2,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
@@ -1348,7 +1356,7 @@ class _StudentCardState extends State<_StudentCard> {
                           style: TextStyle(
                             color: widget.isSelected
                                 ? AppColors.brand
-                                : AppColors.ink1,
+                                : pal.text1,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
                           ),
@@ -1373,7 +1381,7 @@ class _StudentCardState extends State<_StudentCard> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.secondaryMuted,
+                                      color: isDark ? pal.brandMuted : AppColors.secondaryMuted,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
@@ -1474,12 +1482,12 @@ class _StudentCardState extends State<_StudentCard> {
                     width: 20,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: widget.isSelected ? AppColors.brand : Colors.white,
+                      color: widget.isSelected ? AppColors.brand : pal.surface,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: widget.isSelected
                             ? AppColors.brand
-                            : Colors.grey.shade300,
+                            : (isDark ? pal.border : Colors.grey.shade300),
                       ),
                     ),
                     alignment: Alignment.center,

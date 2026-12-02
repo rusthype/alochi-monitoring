@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 
 /// Pops the current route, or goes to '/' when there is nothing to pop.
@@ -24,6 +25,7 @@ class ExitErrorScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () =>
@@ -32,12 +34,12 @@ class ExitErrorScaffold extends StatelessWidget {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          backgroundColor: AppColors.bg,
+          backgroundColor: pal.bg,
           appBar: AppBar(
-            backgroundColor: AppColors.surface,
+            backgroundColor: pal.surface,
             elevation: 0,
             leading: BackButton(
-              color: AppColors.ink1,
+              color: pal.text1,
               onPressed: () => leaveToPreviousOrHome(context),
             ),
             title: Text(l10n.testTitle),
@@ -54,7 +56,7 @@ class ExitErrorScaffold extends StatelessWidget {
                   Text(
                     message,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: AppColors.ink2),
+                    style: TextStyle(fontSize: 16, color: pal.ink2),
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(

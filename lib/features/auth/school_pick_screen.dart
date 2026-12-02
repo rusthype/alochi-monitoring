@@ -15,7 +15,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_error_text.dart';
 import '../../core/services/test_catalog_service.dart';
-import '../../shared/theme/app_theme.dart';
+import '../../shared/theme/app_palette.dart';
 import '../diagnostic/data/diagnostic_school_list.dart';
 import '../diagnostic/widgets/school_picker_body.dart';
 import '../session/session_providers.dart';
@@ -250,6 +250,7 @@ class _SchoolPickScreenState extends State<SchoolPickScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
     return CallbackShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
       // Esc reaches CallbackShortcuts from a focused search field too (the
@@ -262,11 +263,11 @@ class _SchoolPickScreenState extends State<SchoolPickScreen> {
           children: [
             Text(
               l10n.selectSchool,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.5,
-                color: AppColors.ink1,
+                color: pal.text1,
               ),
             ),
             const SizedBox(height: 24),
@@ -277,7 +278,7 @@ class _SchoolPickScreenState extends State<SchoolPickScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 40),
                 child: Text(
                   l10n.testsNotFound,
-                  style: const TextStyle(fontSize: 16, color: AppColors.ink3),
+                  style: TextStyle(fontSize: 16, color: pal.ink3),
                 ),
               )
             else

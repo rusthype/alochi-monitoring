@@ -5,6 +5,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/services/test_catalog_service.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/hover_region.dart';
 import '../../shared/widgets/pill_top_bar.dart';
@@ -111,19 +112,25 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
       return ExitErrorScaffold(
           message: AppLocalizations.of(context)!.testLoadFailed);
     }
+    final pal = AppPalette.of(context);
     if (_selected == null) {
-      return const Scaffold(
-        backgroundColor: AppColors.pageBg,
-        body: Center(child: CircularProgressIndicator(color: AppColors.accent)),
+      return Scaffold(
+        backgroundColor: pal.pageBg,
+        body: const Center(
+            child: CircularProgressIndicator(color: AppColors.accent)),
       );
     }
 
-    final hasPin = _expectedPin(_selected!).isNotEmpty;
-    final canSubmit = !hasPin || _pinCtrl.text.length >= 4;
+    final expectedPin = _expectedPin(_selected!);
+    final hasPin = expectedPin.isNotEmpty;
+    // Same length rule as _confirm(): trimmed input vs the expected PIN (which
+    // may be shorter than 4 digits, e.g. school code 2 -> "22").
+    final canSubmit =
+        !hasPin || _pinCtrl.text.trim().length >= expectedPin.length;
     final isSmall = MediaQuery.of(context).size.width < 800;
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: pal.pageBg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -191,6 +198,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
   }
 
   Widget _buildHeader(bool isSmall) {
+    final pal = AppPalette.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -227,17 +235,17 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
             fontSize: isSmall ? 32 : 40,
             height: 1.1,
             letterSpacing: -1.0,
-            color: AppColors.charcoal,
+            color: pal.charcoal,
           ),
         ),
         const SizedBox(height: 12),
         Text(
           AppLocalizations.of(context)!.testSessionInstruction,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 15,
             height: 1.5,
-            color: AppColors.stone,
+            color: pal.stone,
           ),
         ),
       ],
@@ -245,6 +253,12 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
   }
 
   Widget _buildSchoolCore(bool hasPin, CatalogEntry entry) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Light: the original translucent-black hairline; dark: palette border.
+    final hairline = isDark ? pal.border : Colors.black.withValues(alpha: 0.05);
+    final showEntryTitle =
+        entry.title.isNotEmpty && entry.title != _selected!.label;
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -255,9 +269,9 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: pal.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+          border: Border.all(color: hairline),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -297,22 +311,24 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                       children: [
                         Text(
                           _selected!.label,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 18,
-                            color: AppColors.charcoal,
+                            color: pal.charcoal,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          entry.title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 11,
-                            letterSpacing: 1.0,
-                            color: AppColors.stone,
+                        if (showEntryTitle) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            entry.title,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 11,
+                              letterSpacing: 1.0,
+                              color: pal.stone,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -320,7 +336,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: pal.surface.withValues(alpha: 0.5),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.check_rounded,
@@ -332,26 +348,28 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
 
             if (hasPin) ...[
               const SizedBox(height: 24),
-              const Divider(color: Color(0x0D000000), height: 1),
+              Divider(
+                  color: isDark ? pal.border : const Color(0x0D000000),
+                  height: 1),
               const SizedBox(height: 20),
               Text(
                 AppLocalizations.of(context)!.pinCodeRequired,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 11,
                   letterSpacing: 1.5,
-                  color: AppColors.stone,
+                  color: pal.stone,
                 ),
               ),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.pageBg,
+                  color: pal.pageBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: _pinFocus.hasFocus
                         ? AppColors.accent.withValues(alpha: 0.5)
-                        : Colors.black.withValues(alpha: 0.05),
+                        : hairline,
                   ),
                 ),
                 child: TextField(
@@ -364,7 +382,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                     letterSpacing: _obscure ? 4.0 : 2.0,
-                    color: AppColors.charcoal,
+                    color: pal.charcoal,
                   ),
                   decoration: InputDecoration(
                     hintText: AppLocalizations.of(context)!.enterPinCode,
@@ -372,13 +390,13 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       letterSpacing: 0,
-                      color: AppColors.stone.withValues(alpha: 0.4),
+                      color: pal.stone.withValues(alpha: 0.4),
                     ),
                     prefixIcon: Icon(
                       Icons.lock_outline_rounded,
                       color: _pinFocus.hasFocus
                           ? AppColors.accent
-                          : AppColors.stone.withValues(alpha: 0.6),
+                          : pal.stone.withValues(alpha: 0.6),
                       size: 20,
                     ),
                     suffixIcon: IconButton(
@@ -386,12 +404,20 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                         _obscure
                             ? Icons.visibility_rounded
                             : Icons.visibility_off_rounded,
-                        color: AppColors.stone.withValues(alpha: 0.6),
+                        color: pal.stone.withValues(alpha: 0.6),
                         size: 20,
                       ),
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
+                    // The theme's InputDecorationTheme is filled (dark box in
+                    // dark mode); the wrapping Container already paints the
+                    // field, so switch the fill and every border off.
+                    filled: false,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   inputFormatters: [
@@ -423,42 +449,48 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(Icons.info_rounded,
-                          color: AppColors.accent.withValues(alpha: 0.7),
-                          size: 16),
-                      const SizedBox(width: 6),
-                      Text(
-                        AppLocalizations.of(context)!.enterTeacherCode,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 12,
-                          color: AppColors.stone,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Icon(Icons.info_rounded,
+                            color: AppColors.accent.withValues(alpha: 0.7),
+                            size: 16),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            AppLocalizations.of(context)!.enterTeacherCode,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                              color: pal.stone,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   Semantics(
                     button: true,
                     label: AppLocalizations.of(context)!.otherSchoolBtn,
-                    child: GestureDetector(
-                      onTap: () {
+                    child: TextButton(
+                      onPressed: () {
                         if (context.canPop()) {
                           context.pop();
                         } else {
                           context.go('/');
                         }
                       },
-                      child: Text(
-                        AppLocalizations.of(context)!.otherSchoolBtn,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          color: AppColors.charcoal,
+                      style: TextButton.styleFrom(
+                        foregroundColor: pal.charcoal,
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
                           decoration: TextDecoration.underline,
                         ),
                       ),
+                      child: Text(AppLocalizations.of(context)!.otherSchoolBtn),
                     ),
                   ),
                 ],
@@ -471,6 +503,11 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
   }
 
   Widget _buildBottomAction(bool canSubmit) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Text on the charcoal pill: light = white (surface), dark = dark surface
+    // (charcoal is near-white in dark mode, so white text would vanish).
+    final onPill = pal.surface;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       decoration: BoxDecoration(
@@ -478,9 +515,9 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppColors.pageBg.withValues(alpha: 0.0),
-            AppColors.pageBg.withValues(alpha: 0.8),
-            AppColors.pageBg,
+            pal.pageBg.withValues(alpha: 0.0),
+            pal.pageBg.withValues(alpha: 0.8),
+            pal.pageBg,
           ],
         ),
       ),
@@ -502,9 +539,9 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                   decoration: BoxDecoration(
                     color: canSubmit
                         ? (isHovered && !_isChecking
-                            ? const Color(0xFF333333)
-                            : AppColors.charcoal)
-                        : AppColors.charcoal.withValues(alpha: 0.5),
+                            ? (isDark ? pal.gray700 : const Color(0xFF333333))
+                            : pal.charcoal)
+                        : pal.charcoal.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(100),
                     boxShadow: canSubmit
                         ? [
@@ -527,11 +564,11 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                           children: [
                             Text(
                               AppLocalizations.of(context)!.confirmBtn,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                color: Colors.white,
+                                color: onPill,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -541,7 +578,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                                 fontWeight: FontWeight.w700,
                                 fontSize: 10,
                                 letterSpacing: 1.0,
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: onPill.withValues(alpha: 0.5),
                               ),
                             ),
                           ],
@@ -551,7 +588,9 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: AppColors.accent,
+                          color: canSubmit
+                              ? AppColors.accent
+                              : AppColors.accent.withValues(alpha: 0.5),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(

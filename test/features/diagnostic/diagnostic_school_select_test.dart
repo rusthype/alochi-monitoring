@@ -92,10 +92,13 @@ void main() {
       expect(d('88 maktab'), 88);
       expect(d('Школа №56'), 56);
       expect(d('7-школа'), 7);
+      expect(d('School 42'), 42);
+      expect(d('School 9'), 9);
     });
     test('real school_number wins; unparsable/4-digit -> null', () {
       expect(d('Maktab 56', 3), 3);
       expect(d('Toshkent maktabi'), isNull);
+      expect(d('Toshkent school'), isNull);
       expect(d('2024 maktab'), isNull);
       expect(d(''), isNull);
     });

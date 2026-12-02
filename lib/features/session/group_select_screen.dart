@@ -23,6 +23,7 @@ import '../../core/services/groups_cache.dart';
 import '../../core/services/server_clock.dart';
 import '../../core/services/test_catalog_service.dart';
 import '../../core/services/toast_service.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 import '../diagnostic/widgets/school_picker_body.dart'
     show SchoolPickerErrorBanner;
@@ -398,8 +399,9 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: pal.bg,
       body: Stack(
         children: [
           // Background noise could be added here if we had an asset, but we'll stick to AppColors.bg
@@ -449,7 +451,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                                 Center(
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 40),
-                                    child: Text(AppLocalizations.of(context)!.groupsNotFound, style: const TextStyle(fontSize: 16, color: AppColors.ink3)),
+                                    child: Text(AppLocalizations.of(context)!.groupsNotFound, style: TextStyle(fontSize: 16, color: pal.ink3)),
                                   ),
                                 )
                               else
@@ -462,11 +464,11 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                               const SizedBox(height: 12),
                               Text(
                                 AppLocalizations.of(context)!.selectGroup,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 36,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: -0.5,
-                                  color: AppColors.ink1,
+                                  color: pal.text1,
                                 ),
                               ),
                               const SizedBox(height: 24),
@@ -485,11 +487,11 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                               const SizedBox(height: 12),
                               Text(
                                 AppLocalizations.of(context)!.selectTest,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 28,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: -0.5,
-                                  color: AppColors.ink1,
+                                  color: pal.text1,
                                 ),
                               ),
                               const SizedBox(height: 24),
@@ -507,7 +509,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                                   padding: const EdgeInsets.symmetric(vertical: 32),
                                   child: Text(
                                     AppLocalizations.of(context)!.testsNotFoundForGroup,
-                                    style: const TextStyle(fontSize: 15, color: AppColors.ink3),
+                                    style: TextStyle(fontSize: 15, color: pal.ink3),
                                   ),
                                 )
                               else
@@ -548,6 +550,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
   }
 
   Widget _buildStepIndicator(String text, {bool active = true}) {
+    final pal = AppPalette.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -555,18 +558,18 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: active ? AppColors.brand : AppColors.gray200,
+            color: active ? AppColors.brand : pal.gray200,
             shape: BoxShape.circle,
           ),
         ),
         const SizedBox(width: 12),
         Text(
           text.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 2.0,
-            color: AppColors.ink3,
+            color: pal.ink3,
           ),
         ),
       ],
@@ -575,6 +578,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
 
   Widget _buildGroupPill(Map<String, dynamic> group) {
     final isSelected = _selectedGroup == group;
+    final pal = AppPalette.of(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -585,10 +589,10 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.brand : AppColors.surface,
+            color: isSelected ? AppColors.brand : pal.surface,
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
-              color: isSelected ? AppColors.brand : AppColors.border,
+              color: isSelected ? AppColors.brand : pal.border,
             ),
             boxShadow: [
               if (isSelected)
@@ -611,7 +615,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
               Text(
                 (group['display'] ?? group['name'] ?? '').toString(),
                 style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.ink1,
+                  color: isSelected ? Colors.white : pal.text1,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   fontSize: 14,
                   letterSpacing: 0.3,
@@ -636,6 +640,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
     // Server time (ServerClock), not the PC clock.
     final isLocked = ServerClock.isFuture(entry.lockedUntil);
     final isDownloading = _downloadingKeys.contains(entry.testKey);
+    final pal = AppPalette.of(context);
 
     if (!downloaded) {
       return Padding(
@@ -645,7 +650,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
           children: [
             _DoubleBezel(
               child: Container(
-                color: AppColors.gray50.withValues(alpha: 0.5),
+                color: pal.gray50.withValues(alpha: 0.5),
                 padding: const EdgeInsets.all(20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -655,10 +660,10 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                       children: [
                         Text(
                           entry.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.gray700,
+                            color: pal.gray700,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -682,20 +687,20 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                           const SizedBox(height: 4),
                           Text(
                             _timeWindowLabel(entry),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.ink3),
+                                color: pal.ink3),
                           ),
                         ],
                         if (entry.isNew && entry.createdAt != null) ...[
                           const SizedBox(height: 4),
                           Text(
                             _newBadgeDateLabel(context, entry),
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
-                                color: AppColors.ink3),
+                                color: pal.ink3),
                           ),
                         ],
                       ],
@@ -752,7 +757,7 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
             ]),
             child: _DoubleBezel(
               child: Container(
-                color: AppColors.gray50,
+                color: pal.gray50,
                 padding: const EdgeInsets.all(20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -762,10 +767,10 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                       children: [
                         Text(
                           entry.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.gray700,
+                            color: pal.gray700,
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -786,12 +791,12 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: AppColors.gray100,
+                        color: pal.gray100,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.border),
+                        border: Border.all(color: pal.border),
                       ),
-                      child: const Icon(Icons.lock_rounded,
-                          color: AppColors.ink3, size: 20),
+                      child: Icon(Icons.lock_rounded,
+                          color: pal.ink3, size: 20),
                     ),
                   ],
                 ),
@@ -824,6 +829,7 @@ class _HoverableDownloadButtonState extends State<_HoverableDownloadButton> {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
@@ -840,10 +846,10 @@ class _HoverableDownloadButtonState extends State<_HoverableDownloadButton> {
                 : Matrix4.identity(),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              color: _isHovered ? AppColors.brand : Colors.white,
+              color: _isHovered ? AppColors.brand : pal.surface,
               borderRadius: BorderRadius.circular(100),
               border: Border.all(
-                  color: _isHovered ? AppColors.brand : AppColors.border),
+                  color: _isHovered ? AppColors.brand : pal.border),
               boxShadow: [
                 if (_isHovered)
                   BoxShadow(
@@ -864,14 +870,14 @@ class _HoverableDownloadButtonState extends State<_HoverableDownloadButton> {
               children: [
                 Icon(Icons.download_rounded,
                     size: 18,
-                    color: _isHovered ? Colors.white : AppColors.ink1),
+                    color: _isHovered ? Colors.white : pal.text1),
                 const SizedBox(width: 8),
                 Text(
                 AppLocalizations.of(context)!.download,
                 style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: _isHovered ? Colors.white : AppColors.ink1,
+                    color: _isHovered ? Colors.white : pal.text1,
                   ),
                 ),
               ],
@@ -898,6 +904,8 @@ class _HoverableTestCardState extends State<_HoverableTestCard> {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: MouseRegion(
@@ -924,19 +932,19 @@ class _HoverableTestCardState extends State<_HoverableTestCard> {
                           children: [
                             Text(
                               widget.entry.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.ink1,
+                                color: pal.text1,
                                 letterSpacing: -0.2,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               AppLocalizations.of(context)!.ready,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 13,
-                                  color: AppColors.ink3,
+                                  color: pal.ink3,
                                   fontWeight: FontWeight.w500),
                             ),
                             if (widget.entry.lockedUntil != null &&
@@ -944,10 +952,10 @@ class _HoverableTestCardState extends State<_HoverableTestCard> {
                               const SizedBox(height: 4),
                               Text(
                                 _timeWindowLabel(widget.entry),
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.ink3),
+                                    color: pal.ink3),
                               ),
                             ],
                             if (widget.entry.isNew &&
@@ -955,10 +963,10 @@ class _HoverableTestCardState extends State<_HoverableTestCard> {
                               const SizedBox(height: 4),
                               Text(
                                 _newBadgeDateLabel(context, widget.entry),
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    color: AppColors.ink3),
+                                    color: pal.ink3),
                               ),
                             ],
                           ],
@@ -974,7 +982,7 @@ class _HoverableTestCardState extends State<_HoverableTestCard> {
                           decoration: BoxDecoration(
                             color: _isHovered
                                 ? AppColors.brand
-                                : AppColors.brandLight,
+                                : (isDark ? pal.brandMuted : AppColors.brandLight),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -1012,6 +1020,7 @@ class _DoubleBezel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOutCubic,
@@ -1019,7 +1028,7 @@ class _DoubleBezel extends StatelessWidget {
           isHovered ? Matrix4.translationValues(0, -4, 0) : Matrix4.identity(),
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.5),
+        color: pal.surface.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: [
           if (isHovered)
@@ -1040,7 +1049,7 @@ class _DoubleBezel extends StatelessWidget {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: pal.surface,
           borderRadius: BorderRadius.circular(borderRadius - 6),
           border: Border.all(color: Colors.black.withValues(alpha: 0.04)),
           boxShadow: [

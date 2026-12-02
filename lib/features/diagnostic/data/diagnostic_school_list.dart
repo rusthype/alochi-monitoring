@@ -42,9 +42,9 @@ const _uz = Locale('uz');
 final _numBeforeWord = RegExp(
   r'(?<!\d)(\d{1,3})(?!\d)\s*-\s*(?:son|сон|maktab|мактаб|школ|shkola|й(?![а-я])|я(?![а-я])|y(?![a-z])|ya(?![a-z]))',
 );
-// "88 maktab", "Maktab 56", "Школа №56"
+// "88 maktab", "Maktab 56", "Школа №56", "School 42"
 final _numNextToSchool = RegExp(
-  r'(?:(?<!\d)(\d{1,3})(?!\d)\s*(?:maktab|мактаб|школ|shkola))|(?:(?:maktab|мактаб|школа|shkola)\s*[№#]?\s*(?<!\d)(\d{1,3})(?!\d))',
+  r'(?:(?<!\d)(\d{1,3})(?!\d)\s*(?:maktab|мактаб|школ|shkola))|(?:(?:maktab|мактаб|школа|shkola|school)\s*[№#]?\s*(?<!\d)(\d{1,3})(?!\d))',
 );
 
 /// School number parsed from [name] when the API sends none; null when not

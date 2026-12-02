@@ -3,6 +3,7 @@ import 'package:alochi_monitoring/core/services/test_catalog_service.dart';
 import 'package:alochi_monitoring/features/auth/school_pick_screen.dart';
 import 'package:alochi_monitoring/features/session/session_providers.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import 'package:alochi_monitoring/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +36,7 @@ void main() {
     WidgetTester t,
     Future<MonitoringSchoolSources> Function() load, {
     Map<String, Object> prefs = const {},
+    bool dark = false,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final sp = await SharedPreferences.getInstance();
@@ -68,6 +70,9 @@ void main() {
         container: container,
         child: MaterialApp.router(
           locale: const Locale('uz'),
+          theme: dark ? AppTheme.theme : null,
+          darkTheme: dark ? AppTheme.darkTheme : null,
+          themeMode: dark ? ThemeMode.dark : ThemeMode.system,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
@@ -157,6 +162,18 @@ void main() {
       t.getTopLeft(find.text('3-maktab')).dy,
       lessThan(t.getTopLeft(find.text('1-maktab')).dy),
     );
+  });
+
+  testWidgets('dark mode paints the dark canvas, not the light bg', (t) async {
+    await pump(
+      t,
+      () async => sources([
+        entry('t', [btn('1', 'u1'), btn('2', 'u2')]),
+      ]),
+      dark: true,
+    );
+    final scaffold = t.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.backgroundColor, const Color(0xFF121214));
   });
 
   testWidgets('empty state', (t) async {
