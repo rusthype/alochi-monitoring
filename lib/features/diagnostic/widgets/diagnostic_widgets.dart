@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/pill_top_bar.dart';
 
@@ -116,6 +117,7 @@ class DiagnosticPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -126,10 +128,10 @@ class DiagnosticPillButton extends StatelessWidget {
           curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.brand : AppColors.surface,
+            color: isSelected ? AppColors.brand : pal.surface,
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
-              color: isSelected || accent ? AppColors.brand : AppColors.border,
+              color: isSelected || accent ? AppColors.brand : pal.border,
               width: accent && !isSelected ? 2 : 1,
             ),
             boxShadow: [
@@ -157,7 +159,7 @@ class DiagnosticPillButton extends StatelessWidget {
                   softWrap: true,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.ink1,
+                    color: isSelected ? Colors.white : pal.text1,
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     fontSize: 14,
                     letterSpacing: 0.3,

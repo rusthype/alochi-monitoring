@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import 'button_shape.dart';
 
@@ -37,11 +38,15 @@ class PillTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backLabel = AppLocalizations.of(context)!.backBtn;
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
+        color: isDark ? pal.surface : Colors.white.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(100),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+        border: Border.all(
+          color: isDark ? pal.border : Colors.black.withValues(alpha: 0.05),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -83,11 +88,11 @@ class PillTopBar extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                   letterSpacing: 1.2,
-                  color: AppColors.charcoal,
+                  color: pal.charcoal,
                 ),
               ),
             ),
@@ -106,15 +111,17 @@ class PillTopBar extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: isDark
+                          ? pal.hover
+                          : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(100),
                     ),
                     child: Text(
                       trailing!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 11,
-                        color: AppColors.stone,
+                        color: pal.stone,
                       ),
                     ),
                   ),
@@ -164,10 +171,15 @@ class _RoundButton extends StatelessWidget {
   const _RoundButton({required this.onTap, required this.child});
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColors.pageBg,
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+    color: pal.pageBg,
     shape: CircleBorder(
-      side: BorderSide(color: Colors.black.withValues(alpha: 0.05)),
+      side: BorderSide(
+        color: isDark ? pal.border : Colors.black.withValues(alpha: 0.05),
+      ),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -182,4 +194,5 @@ class _RoundButton extends StatelessWidget {
       ),
     ),
   );
+  }
 }
