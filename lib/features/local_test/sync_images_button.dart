@@ -7,6 +7,7 @@ import '../../core/cache/image_cache_manager.dart';
 import '../../core/db/offline_queue.dart';
 import '../../core/sync/sync_service.dart';
 import '../../shared/theme/app_theme.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/widgets/button_shape.dart';
 import '../../shared/widgets/pending_results_chip.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
@@ -118,6 +119,7 @@ class _SyncImagesButtonState extends State<SyncImagesButton> {
   @override
   Widget build(BuildContext context) {
     if (_syncing) {
+      final pal = AppPalette.of(context);
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,8 +127,8 @@ class _SyncImagesButtonState extends State<SyncImagesButton> {
           const SizedBox(height: 8),
           Text(AppLocalizations.of(context)!.offlineImagesLoading,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: AppColors.ink2,
+              style: TextStyle(
+                  color: pal.ink2,
                   fontSize: 13,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
@@ -135,7 +137,7 @@ class _SyncImagesButtonState extends State<SyncImagesButton> {
             child: LinearProgressIndicator(
               value: _progress,
               minHeight: 8,
-              backgroundColor: AppColors.border,
+              backgroundColor: pal.border,
               valueColor: const AlwaysStoppedAnimation(AppColors.brand),
             ),
           ),
@@ -144,7 +146,7 @@ class _SyncImagesButtonState extends State<SyncImagesButton> {
               AppLocalizations.of(context)!
                   .savedOutOfTotal('$_done', '$_total'),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.ink3, fontSize: 11)),
+              style: TextStyle(color: pal.ink3, fontSize: 11)),
         ],
       );
     }

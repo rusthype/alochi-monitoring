@@ -12,6 +12,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import '../../shared/theme/app_theme.dart';
+import '../../shared/theme/app_palette.dart';
 import '../widgets/skeleton.dart';
 import '../api/api_client.dart';
 import '../db/attempt_store.dart';
@@ -1113,11 +1114,12 @@ class _TestEngineState extends State<TestEngine>
     final progress =
         _totalQuestions > 0 ? _answeredCount / _totalQuestions : 0.0;
     final isLast = _sectionIdx == sections.length - 1;
+    final pal = AppPalette.of(context);
 
     return YesNoLabelScope(
       english: YesNoLabelScope.englishFor(widget.spec.subject),
       child: Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: pal.bg,
       body: Stack(children: [
         Column(children: [
           // ── Progress bar ─────────────────────────────────────────────────────
@@ -1127,7 +1129,7 @@ class _TestEngineState extends State<TestEngine>
               Container(
                 width: double.infinity,
                 height: 4,
-                color: AppColors.border,
+                color: pal.border,
               ),
               AnimatedContainer(
                 duration: const Duration(milliseconds: 400),
@@ -1217,7 +1219,7 @@ class _TestEngineState extends State<TestEngine>
   /// answered into state the restore would then overwrite.
   Widget _buildRestoring() {
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: AppPalette.of(context).bg,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
@@ -1311,7 +1313,7 @@ class _TestEngineState extends State<TestEngine>
     if (qs.isEmpty) {
       return Center(
         child: Text(AppLocalizations.of(context)!.bobEmptySectionMsg,
-            style: const TextStyle(color: AppColors.ink3)),
+            style: TextStyle(color: AppPalette.of(context).ink3)),
       );
     }
     // displayIdx runs independently of the list index i: an inline reading
@@ -1547,10 +1549,12 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .04),
@@ -1566,15 +1570,15 @@ class _TopBar extends StatelessWidget {
             children: [
               Text(
                 studentName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.ink1,
+                  color: pal.text1,
                 ),
               ),
               const SizedBox(height: 2),
               Row(children: [
-                _Pill(testTitle, AppColors.ink2),
+                _Pill(testTitle, pal.ink2),
                 const SizedBox(width: 6),
                 _Pill(l10n.variantBadge(variant), AppColors.brand),
               ]),
@@ -1587,15 +1591,15 @@ class _TopBar extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(
               '$answered/$total',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
-                color: AppColors.ink1,
+                color: pal.text1,
               ),
             ),
             Text(
               l10n.answeredLabel,
-              style: const TextStyle(fontSize: 9, color: AppColors.ink3),
+              style: TextStyle(fontSize: 9, color: pal.ink3),
             ),
           ]),
         ),
@@ -1604,9 +1608,19 @@ class _TopBar extends StatelessWidget {
           duration: const Duration(milliseconds: 300),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: timerHot ? AppColors.errorMuted : AppColors.secondaryMuted,
+            color: timerHot
+                ? (isDark
+                    ? AppColors.error.withValues(alpha: .15)
+                    : AppColors.errorMuted)
+                : (isDark ? pal.brandMuted : AppColors.secondaryMuted),
             border: Border.all(
-              color: timerHot ? AppColors.dangerBorder : AppColors.amberBorder,
+              color: timerHot
+                  ? (isDark
+                      ? AppColors.error.withValues(alpha: .5)
+                      : AppColors.dangerBorder)
+                  : (isDark
+                      ? AppColors.amber.withValues(alpha: .45)
+                      : AppColors.amberBorder),
               width: 1.5,
             ),
             borderRadius: BorderRadius.circular(12),
@@ -1617,7 +1631,9 @@ class _TopBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: timerHot ? AppColors.error : AppColors.amberInk,
+                color: timerHot
+                    ? AppColors.error
+                    : (isDark ? AppColors.amber : AppColors.amberInk),
               ),
             ),
             Text(
@@ -1697,8 +1713,10 @@ class _SectionTabBarState extends State<_SectionTabBar> {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      color: AppColors.surface,
+      color: pal.surface,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -1731,7 +1749,7 @@ class _SectionTabBarState extends State<_SectionTabBar> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
-                      color: isActive ? AppColors.brand : AppColors.ink2,
+                      color: isActive ? AppColors.brand : pal.ink2,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -1743,8 +1761,10 @@ class _SectionTabBarState extends State<_SectionTabBar> {
                       color: answered == total
                           ? AppColors.ok.withValues(alpha: .15)
                           : isActive
-                              ? AppColors.brandLight
-                              : AppColors.bg,
+                              ? (isDark
+                                  ? pal.brandMuted
+                                  : AppColors.brandLight)
+                              : pal.bg,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -1756,7 +1776,7 @@ class _SectionTabBarState extends State<_SectionTabBar> {
                             ? AppColors.ok
                             : isActive
                                 ? AppColors.brand
-                                : AppColors.ink3,
+                                : pal.ink3,
                       ),
                     ),
                   ),
@@ -1794,11 +1814,12 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: const Border(top: BorderSide(color: AppColors.border)),
+        color: pal.surface,
+        border: Border(top: BorderSide(color: pal.border)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .04),
@@ -1823,8 +1844,8 @@ class _BottomNav extends StatelessWidget {
                     const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.ink2,
-                side: const BorderSide(color: AppColors.border),
+                foregroundColor: pal.ink2,
+                side: BorderSide(color: pal.border),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10)),
               ),

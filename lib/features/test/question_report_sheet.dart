@@ -22,6 +22,7 @@ import '../../core/offline/offline_session.dart';
 import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radii.dart';
+import '../../shared/theme/app_palette.dart';
 
 /// Opens the "report a problem with this question" bottom sheet. All
 /// student/test context is captured by the caller — this widget only
@@ -162,11 +163,12 @@ class _QuestionReportSheetState extends State<_QuestionReportSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
     final canSubmitOther = !_submitting && _commentCtrl.text.trim().isNotEmpty;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppRadii.xl),
         ),
@@ -194,7 +196,7 @@ class _QuestionReportSheetState extends State<_QuestionReportSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: pal.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -205,8 +207,8 @@ class _QuestionReportSheetState extends State<_QuestionReportSheet> {
               const SizedBox(width: 8),
               Text(
                 l10n.reportQuestionSheetTitle,
-                style: const TextStyle(
-                  color: AppColors.ink1,
+                style: TextStyle(
+                  color: pal.text1,
                   fontWeight: FontWeight.w700,
                   fontSize: 16,
                 ),
@@ -246,21 +248,21 @@ class _QuestionReportSheetState extends State<_QuestionReportSheet> {
                 autofocus: true,
                 enabled: !_submitting,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: AppColors.ink1),
+                style: TextStyle(color: pal.text1),
                 decoration: InputDecoration(
                   hintText: l10n.reportCommentHint,
-                  hintStyle: const TextStyle(color: AppColors.ink3),
+                  hintStyle: TextStyle(color: pal.ink3),
                   filled: true,
-                  fillColor: AppColors.bg,
+                  fillColor: pal.bg,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadii.md),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: pal.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadii.md),
-                    borderSide: const BorderSide(color: AppColors.border),
+                    borderSide: BorderSide(color: pal.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppRadii.md),
@@ -279,7 +281,7 @@ class _QuestionReportSheetState extends State<_QuestionReportSheet> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.brand,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppColors.border,
+                    disabledBackgroundColor: pal.border,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadii.md),
                     ),
@@ -307,17 +309,22 @@ class _ReasonRow extends StatelessWidget {
   const _ReasonRow({required this.label, this.selected = false, this.onTap});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.secondaryMuted : AppColors.surface,
+            color: selected
+                ? (isDark ? pal.brandMuted : AppColors.secondaryMuted)
+                : pal.surface,
             borderRadius: BorderRadius.circular(AppRadii.lg),
             border: Border.all(
-              color: selected ? AppColors.brand : AppColors.border,
+              color: selected ? AppColors.brand : pal.border,
             ),
             boxShadow: selected
                 ? null
@@ -333,16 +340,16 @@ class _ReasonRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(
-                  color: AppColors.ink1,
+                style: TextStyle(
+                  color: pal.text1,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
             ),
-            const Icon(Icons.chevron_right_rounded,
-                color: AppColors.ink3, size: 18),
+            Icon(Icons.chevron_right_rounded, color: pal.ink3, size: 18),
           ]),
         ),
       );
+  }
 }

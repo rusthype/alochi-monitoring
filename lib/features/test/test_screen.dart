@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/api/api_client.dart';
 import '../../core/db/offline_queue.dart';
 import '../../core/models/models.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/widgets/app_network_image.dart';
 import '../result/result_screen.dart';
@@ -286,9 +287,12 @@ class _TestScreenState extends State<TestScreen>
   @override
   Widget build(BuildContext context) {
     final progress = _total > 0 ? _answers.length / _total : 0.0;
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final logo = Image.asset('assets/logo.png', width: 32, height: 32);
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: pal.bg,
       body: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.keyA): () => _answer('a'),
@@ -310,7 +314,7 @@ class _TestScreenState extends State<TestScreen>
                 Container(
                     width: double.infinity,
                     height: 4,
-                    decoration: const BoxDecoration(color: AppColors.border)),
+                    decoration: BoxDecoration(color: pal.border)),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 400),
                   curve: Curves.easeInOut,
@@ -329,7 +333,7 @@ class _TestScreenState extends State<TestScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: pal.surface,
                 boxShadow: [
                   BoxShadow(
                       color: Colors.black.withValues(alpha: .04),
@@ -338,7 +342,10 @@ class _TestScreenState extends State<TestScreen>
                 ],
               ),
               child: Row(children: [
-                Image.asset('assets/logo.png', width: 32, height: 32),
+                isDark
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(6), child: logo)
+                    : logo,
                 const SizedBox(width: 10),
                 Expanded(
                     child: Column(
@@ -346,10 +353,10 @@ class _TestScreenState extends State<TestScreen>
                         children: [
                       Row(children: [
                         Text(widget.session.studentName,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.ink1)),
+                                color: pal.text1)),
                         const SizedBox(width: 8),
                         _GradePill(grade: widget.session.grade!),
                       ]),
@@ -358,9 +365,9 @@ class _TestScreenState extends State<TestScreen>
                           _isMath
                               ? AppLocalizations.of(context)!.mathSectionLabel
                               : AppLocalizations.of(context)!.engSectionLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.ink3,
+                              color: pal.ink3,
                               fontWeight: FontWeight.w500)),
                     ])),
                 _SubjectPill(isMath: _isMath),
@@ -434,10 +441,9 @@ class _TestScreenState extends State<TestScreen>
                                     width: double.infinity,
                                     clipBehavior: Clip.antiAlias,
                                     decoration: BoxDecoration(
-                                      color: AppColors.surface,
+                                      color: pal.surface,
                                       borderRadius: BorderRadius.circular(16),
-                                      border:
-                                          Border.all(color: AppColors.border),
+                                      border: Border.all(color: pal.border),
                                       boxShadow: [
                                         BoxShadow(
                                             color: Colors.black
@@ -502,13 +508,12 @@ class _TestScreenState extends State<TestScreen>
                                                       horizontal: 9,
                                                       vertical: 4),
                                                   decoration: BoxDecoration(
-                                                      color: AppColors.bg,
+                                                      color: pal.bg,
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               20),
                                                       border: Border.all(
-                                                          color: AppColors
-                                                              .border)),
+                                                          color: pal.border)),
                                                   child: Text(
                                                       _isMath
                                                           ? AppLocalizations.of(
@@ -517,9 +522,9 @@ class _TestScreenState extends State<TestScreen>
                                                           : AppLocalizations.of(
                                                                   context)!
                                                               .englishSubjectFull,
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                           fontSize: 11,
-                                                          color: AppColors.ink2,
+                                                          color: pal.ink2,
                                                           fontWeight:
                                                               FontWeight.w600)),
                                                 ),
@@ -544,19 +549,18 @@ class _TestScreenState extends State<TestScreen>
                                                           AppLocalizations.of(
                                                                   context)!
                                                               .keyboardButtons,
-                                                          style: const TextStyle(
+                                                          style: TextStyle(
                                                               fontSize: 10,
-                                                              color: AppColors
-                                                                  .ink3)),
+                                                              color: pal.ink3)),
                                                     ]),
                                               ]),
                                               const SizedBox(height: 16),
                                               Text(_q.prompt,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                       fontSize: 21,
                                                       fontWeight:
                                                           FontWeight.w700,
-                                                      color: AppColors.ink1,
+                                                      color: pal.text1,
                                                       height: 1.4)),
                                               // Question image (if any)
                                               if (_q.image != null) ...[
@@ -600,9 +604,8 @@ class _TestScreenState extends State<TestScreen>
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                       decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        border: const Border(
-                            top: BorderSide(color: AppColors.border)),
+                        color: pal.surface,
+                        border: Border(top: BorderSide(color: pal.border)),
                         boxShadow: [
                           BoxShadow(
                               color: Colors.black.withValues(alpha: .04),
@@ -629,8 +632,8 @@ class _TestScreenState extends State<TestScreen>
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700)),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.ink2,
-                                side: const BorderSide(color: AppColors.border),
+                                foregroundColor: pal.ink2,
+                                side: BorderSide(color: pal.border),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10)),
                                 padding:
@@ -644,13 +647,13 @@ class _TestScreenState extends State<TestScreen>
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                               Text('${_answers.length} / $_total',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.ink1)),
+                                      color: pal.text1)),
                               Text(AppLocalizations.of(context)!.answeredLabel,
-                                  style: const TextStyle(
-                                      fontSize: 11, color: AppColors.ink3)),
+                                  style: TextStyle(
+                                      fontSize: 11, color: pal.ink3)),
                             ])),
                         SizedBox(
                           width: 110,
@@ -737,16 +740,20 @@ class _GradePill extends StatelessWidget {
       4: (AppColors.violetMuted, AppColors.violetInk, AppColors.violetBorder),
     };
     final c = colors[grade] ?? colors[1]!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: c.$1,
-        border: Border.all(color: c.$3),
+        color: isDark ? c.$3.withValues(alpha: .15) : c.$1,
+        border: Border.all(
+            color: isDark ? c.$3.withValues(alpha: .4) : c.$3),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text('$grade-${AppLocalizations.of(context)!.gradeShort}',
           style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w700, color: c.$2)),
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: isDark ? c.$3 : c.$2)),
     );
   }
 }
@@ -755,22 +762,31 @@ class _SubjectPill extends StatelessWidget {
   final bool isMath;
   const _SubjectPill({required this.isMath});
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-        decoration: BoxDecoration(
-          color: isMath ? AppColors.blueMuted : AppColors.tealMuted,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-            isMath
-                ? AppLocalizations.of(context)!.mathSubjectFull
-                : AppLocalizations.of(context)!.englishSubjectFull,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: isMath ? AppColors.blueInk : AppColors.tealInk,
-            )),
-      );
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const tealLight = Color(0xFF99F6E4);
+    final accent = isMath ? AppColors.blueBorder : tealLight;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      decoration: BoxDecoration(
+        color: isDark
+            ? accent.withValues(alpha: .15)
+            : (isMath ? AppColors.blueMuted : AppColors.tealMuted),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+          isMath
+              ? AppLocalizations.of(context)!.mathSubjectFull
+              : AppLocalizations.of(context)!.englishSubjectFull,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: isDark
+                ? accent
+                : (isMath ? AppColors.blueInk : AppColors.tealInk),
+          )),
+    );
+  }
 }
 
 class _TimerWidget extends StatelessWidget {
@@ -778,11 +794,16 @@ class _TimerWidget extends StatelessWidget {
   final bool isHot;
   const _TimerWidget({required this.display, required this.isHot});
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
         decoration: BoxDecoration(
-          color: isHot ? AppColors.errorMuted : AppColors.secondaryMuted,
+          color: isDark
+              ? (isHot ? AppColors.err : AppColors.brand)
+                  .withValues(alpha: .15)
+              : (isHot ? AppColors.errorMuted : AppColors.secondaryMuted),
           border: Border.all(
               color: isHot ? AppColors.dangerBorder : AppColors.amberBorder,
               width: 1.5),
@@ -795,7 +816,9 @@ class _TimerWidget extends StatelessWidget {
               fontFamily: 'JetBrainsMono',
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: isHot ? AppColors.error : AppColors.amberInk,
+              color: isHot
+                  ? AppColors.error
+                  : (isDark ? AppColors.amberBorder : AppColors.amberInk),
             ),
             child: Text(display),
           ),
@@ -808,6 +831,7 @@ class _TimerWidget extends StatelessWidget {
                   color: isHot ? AppColors.error : AppColors.brand)),
         ]),
       );
+  }
 }
 
 class _QDot extends StatelessWidget {
@@ -823,11 +847,13 @@ class _QDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = isCurrent
         ? AppColors.brand
         : isAnswered
             ? AppColors.correctBorder
-            : AppColors.chipBorder;
+            : (isDark ? pal.border : AppColors.chipBorder);
 
     return GestureDetector(
       onTap: onTap,
@@ -845,8 +871,8 @@ class _QDot extends StatelessWidget {
               color: isCurrent
                   ? AppColors.brand
                   : isAnswered
-                      ? AppColors.successMuted
-                      : AppColors.surface,
+                      ? (isDark ? pal.successMuted : AppColors.successMuted)
+                      : pal.surface,
               border: Border.all(color: accent, width: isCurrent ? 2 : 1.5),
               boxShadow: isCurrent
                   ? [
@@ -892,13 +918,22 @@ class _SectionBanner extends StatelessWidget {
   final VoidCallback onDismiss;
   const _SectionBanner({required this.onDismiss});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              colors: [AppColors.secondaryMuted, Colors.white]),
-          border: Border.all(color: AppColors.amberBorder, width: 1.5),
+          gradient: LinearGradient(
+              colors: isDark
+                  ? [pal.brandMuted, pal.surface]
+                  : const [AppColors.secondaryMuted, Colors.white]),
+          border: Border.all(
+              color: isDark
+                  ? AppColors.amberBorder.withValues(alpha: .4)
+                  : AppColors.amberBorder,
+              width: 1.5),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(children: [
@@ -909,21 +944,20 @@ class _SectionBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                 Text(AppLocalizations.of(context)!.engSectionTransitionTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.amberInk)),
+                        color: isDark ? AppColors.amberBorder : AppColors.amberInk)),
                 const SizedBox(height: 2),
                 Text(AppLocalizations.of(context)!.engSectionTransitionDesc,
-                    style:
-                        const TextStyle(fontSize: 11, color: AppColors.ink3)),
+                    style: TextStyle(fontSize: 11, color: pal.ink3)),
               ])),
           IconButton(
               onPressed: onDismiss,
-              icon: const Icon(Icons.close_rounded,
-                  size: 18, color: AppColors.ink3)),
+              icon: Icon(Icons.close_rounded, size: 18, color: pal.ink3)),
         ]),
       );
+  }
 }
 
 class _OptionRow extends StatefulWidget {
@@ -972,17 +1006,23 @@ class _OptionRowState extends State<_OptionRow>
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selInk = isDark ? AppColors.amberBorder : AppColors.amberInk;
     return GestureDetector(
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         constraints: const BoxConstraints(minHeight: 54),
         decoration: BoxDecoration(
-          color: widget.selected ? AppColors.secondaryMuted : AppColors.surface,
+          color: widget.selected
+              ? (isDark ? pal.brandMuted : AppColors.secondaryMuted)
+              : pal.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color:
-                widget.selected ? AppColors.brand : AppColors.chipBorderMuted,
+            color: widget.selected
+                ? AppColors.brand
+                : (isDark ? pal.border : AppColors.chipBorderMuted),
             width: widget.selected ? 2 : 1.5,
           ),
           boxShadow: widget.selected
@@ -1009,11 +1049,13 @@ class _OptionRowState extends State<_OptionRow>
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: widget.selected ? AppColors.brand : AppColors.chipBg,
+                  color: widget.selected
+                      ? AppColors.brand
+                      : (isDark ? pal.muted : AppColors.chipBg),
                   border: Border.all(
                       color: widget.selected
                           ? AppColors.brand
-                          : AppColors.chipBorder,
+                          : (isDark ? pal.hover : AppColors.chipBorder),
                       width: 1.5),
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1040,8 +1082,8 @@ class _OptionRowState extends State<_OptionRow>
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                         color: widget.selected
-                                            ? AppColors.amberInk
-                                            : AppColors.ink1)),
+                                            ? selInk
+                                            : pal.text1)),
                                 const SizedBox(height: 6),
                               ],
                               Center(
@@ -1051,9 +1093,9 @@ class _OptionRowState extends State<_OptionRow>
                                   fit: BoxFit.contain,
                                   showZoom: true,
                                   borderRadius: BorderRadius.circular(8),
-                                  errorWidget: const Icon(
+                                  errorWidget: Icon(
                                     Icons.broken_image_outlined,
-                                    color: AppColors.ink3,
+                                    color: pal.ink3,
                                     size: 20,
                                   ),
                                 ),
@@ -1064,8 +1106,8 @@ class _OptionRowState extends State<_OptionRow>
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                               color: widget.selected
-                                  ? AppColors.amberInk
-                                  : AppColors.ink1))),
+                                  ? selInk
+                                  : pal.text1))),
               // Check
               if (widget.selected)
                 Container(
@@ -1134,7 +1176,7 @@ class _QuestionImage extends StatelessWidget {
                     height: 120,
                     width: 120,
                     decoration: BoxDecoration(
-                      color: AppColors.bg,
+                      color: AppPalette.of(context).bg,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Center(
@@ -1163,8 +1205,9 @@ class _QuestionImage extends StatelessWidget {
                           color: AppColors.err.withValues(alpha: .5), size: 16),
                       const SizedBox(width: 6),
                       Text(AppLocalizations.of(context)!.imageLoadFailed,
-                          style: const TextStyle(
-                              fontSize: 11, color: AppColors.ink3)),
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: AppPalette.of(context).ink3)),
                     ])),
                   );
                 },
@@ -1179,17 +1222,19 @@ class _KbdKey extends StatelessWidget {
   final String label;
   const _KbdKey({required this.label});
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-        decoration: BoxDecoration(
-          color: AppColors.bg,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: AppColors.chipBorder),
-        ),
-        child: Text(label,
-            style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: AppColors.ink3)),
-      );
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: pal.bg,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: isDark ? pal.border : AppColors.chipBorder),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 10, fontWeight: FontWeight.w700, color: pal.ink3)),
+    );
+  }
 }

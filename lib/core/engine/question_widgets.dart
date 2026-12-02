@@ -10,6 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../shared/widgets/app_network_image.dart';
 import '../offline/offline_media.dart';
 import '../widgets/skeleton.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 import '../../shared/utils/svg_aspect.dart';
 import 'test_models.dart';
@@ -108,37 +109,39 @@ Widget brokenImagePlaceholder(
   String? retryLabel,
   VoidCallback? onRetry,
 }) =>
-    Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.err.withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Center(
-        child: onRetry == null
-            ? const Icon(Icons.broken_image_outlined, color: AppColors.ink3)
-            : InkWell(
-                onTap: onRetry,
-                borderRadius: BorderRadius.circular(10),
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.broken_image_outlined,
-                          color: AppColors.ink3),
-                      const SizedBox(height: 4),
-                      Text(
-                        retryLabel ?? '',
-                        style: const TextStyle(
-                            fontSize: 12, color: AppColors.ink3),
-                      ),
-                    ],
+    Builder(builder: (context) {
+      final pal = AppPalette.of(context);
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      return Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: AppColors.err.withValues(alpha: isDark ? .15 : .07),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Center(
+          child: onRetry == null
+              ? Icon(Icons.broken_image_outlined, color: pal.ink3)
+              : InkWell(
+                  onTap: onRetry,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.broken_image_outlined, color: pal.ink3),
+                        const SizedBox(height: 4),
+                        Text(
+                          retryLabel ?? '',
+                          style: TextStyle(fontSize: 12, color: pal.ink3),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-      ),
-    );
+        ),
+      );
+    });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared sub-widgets
@@ -158,10 +161,12 @@ class EngineQNum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final badge = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.brandLight,
+        color: isDark ? pal.brandMuted : AppColors.brandLight,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -180,9 +185,9 @@ class EngineQNum extends StatelessWidget {
       GestureDetector(
         onTap: onReport,
         behavior: HitTestBehavior.opaque,
-        child: const Padding(
-          padding: EdgeInsets.all(3),
-          child: Icon(Icons.flag_outlined, size: 16, color: AppColors.ink3),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Icon(Icons.flag_outlined, size: 16, color: pal.ink3),
         ),
       ),
     ]);
@@ -205,17 +210,22 @@ class EngineOptionRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? AppColors.secondaryMuted : AppColors.surface,
+            color: selected
+                ? (isDark ? pal.brandMuted : AppColors.secondaryMuted)
+                : pal.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected ? AppColors.brand : AppColors.border,
+              color: selected ? AppColors.brand : pal.border,
               width: selected ? 2 : 1.5,
             ),
             boxShadow: selected
@@ -234,10 +244,14 @@ class EngineOptionRow extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: selected ? AppColors.brand : AppColors.chipBg,
+                color: selected
+                    ? AppColors.brand
+                    : (isDark ? pal.muted : AppColors.chipBg),
                 borderRadius: BorderRadius.circular(9),
                 border: Border.all(
-                  color: selected ? AppColors.brand : AppColors.chipBorder,
+                  color: selected
+                      ? AppColors.brand
+                      : (isDark ? pal.border : AppColors.chipBorder),
                   width: 1.5,
                 ),
               ),
@@ -247,7 +261,9 @@ class EngineOptionRow extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: selected ? Colors.white : AppColors.chipIcon,
+                    color: selected
+                        ? Colors.white
+                        : (isDark ? pal.ink2 : AppColors.chipIcon),
                   ),
                 ),
               ),
@@ -259,7 +275,9 @@ class EngineOptionRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: selected ? AppColors.amberInk : AppColors.ink1,
+                  color: selected
+                      ? (isDark ? pal.text1 : AppColors.amberInk)
+                      : pal.text1,
                 ),
               ),
             ),
@@ -278,6 +296,7 @@ class EngineOptionRow extends StatelessWidget {
           ]),
         ),
       );
+  }
 }
 
 /// Splits a `sentence_order` question's `words` field ('/'-delimited,
@@ -307,24 +326,27 @@ bool _isWordUsed(String word, String typedText) {
 
 /// Shared text field decoration used across spelling / sentence_order /
 /// fill_blank input widgets.
-InputDecoration _inputDecoration(BuildContext context) => InputDecoration(
+InputDecoration _inputDecoration(BuildContext context) {
+  final pal = AppPalette.of(context);
+  return InputDecoration(
       hintText: AppLocalizations.of(context)?.answerHintText,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: pal.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: pal.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: AppColors.brand, width: 2),
       ),
       filled: true,
-      fillColor: AppColors.bg,
+      fillColor: pal.bg,
     );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. TextChoiceWidget — type: text_choice
@@ -353,6 +375,7 @@ class TextChoiceWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(question.type == QuestionType.textChoice,
         'TextChoiceWidget received wrong type: ${question.type}');
+    final pal = AppPalette.of(context);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -363,10 +386,10 @@ class TextChoiceWidget extends StatelessWidget {
           Expanded(
             child: Text(
               question.q ?? '',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: AppColors.ink1,
+                color: pal.text1,
                 height: 1.4,
               ),
             ),
@@ -416,6 +439,7 @@ class ImageChoiceWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(question.type == QuestionType.imageChoice,
         'ImageChoiceWidget received wrong type: ${question.type}');
+    final pal = AppPalette.of(context);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -426,10 +450,10 @@ class ImageChoiceWidget extends StatelessWidget {
           Expanded(
             child: Text(
               question.q ?? '',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink1,
+                color: pal.text1,
               ),
             ),
           ),
@@ -503,14 +527,16 @@ class SpellingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(question.type == QuestionType.spelling,
         'SpellingWidget received wrong type: ${question.type}');
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: pal.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -518,10 +544,10 @@ class SpellingWidget extends StatelessWidget {
           const SizedBox(width: 10),
           Text(
             AppLocalizations.of(context)!.arrangeLettersPrompt,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.ink2,
+              color: pal.ink2,
             ),
           ),
         ]),
@@ -539,9 +565,12 @@ class SpellingWidget extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.violetMuted,
+                color: isDark
+                    ? AppColors.violet.withValues(alpha: .15)
+                    : AppColors.violetMuted,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.violetBorder),
+                border: Border.all(
+                  color: isDark ? AppColors.violet.withValues(alpha: .35) : AppColors.violetBorder),
               ),
               child: Wrap(
                 alignment: WrapAlignment.center,
@@ -553,11 +582,13 @@ class SpellingWidget extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: used[i] ? AppColors.successMuted : Colors.white,
+                        color: used[i]
+                            ? (isDark ? pal.successMuted : AppColors.successMuted)
+                            : pal.surface,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color:
-                              used[i] ? AppColors.success : AppColors.violetBorder,
+                              used[i] ? AppColors.success : (isDark ? AppColors.violet.withValues(alpha: .35) : AppColors.violetBorder),
                         ),
                       ),
                       child: Row(
@@ -575,7 +606,7 @@ class SpellingWidget extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                               color: used[i]
                                   ? AppColors.success
-                                  : AppColors.violetInk,
+                                  : (isDark ? const Color(0xFFA78BFA) : AppColors.violetInk),
                             ),
                           ),
                         ],
@@ -743,14 +774,15 @@ class _SentenceOrderWidgetState extends State<SentenceOrderWidget> {
 
     final remaining = _remaining;
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: pal.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -759,10 +791,10 @@ class _SentenceOrderWidgetState extends State<SentenceOrderWidget> {
           Expanded(
             child: Text(
               l10n.arrangeEventsPrompt,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.ink2,
+                color: pal.ink2,
               ),
             ),
           ),
@@ -791,13 +823,13 @@ class _SentenceOrderWidgetState extends State<SentenceOrderWidget> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.bg,
+              color: pal.bg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: pal.border),
             ),
             child: Text(
               l10n.selectVariantsInOrderPrompt,
-              style: const TextStyle(fontSize: 13, color: AppColors.ink3),
+              style: TextStyle(fontSize: 13, color: pal.ink3),
             ),
           )
         else
@@ -815,11 +847,11 @@ class _SentenceOrderWidgetState extends State<SentenceOrderWidget> {
           const SizedBox(height: 12),
           Text(
             l10n.variantsSectionHeader,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: .5,
-              color: AppColors.ink3,
+              color: pal.ink3,
             ),
           ),
           const SizedBox(height: 6),
@@ -846,11 +878,14 @@ class _OrderedRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.brandLight,
+          color: isDark ? pal.brandMuted : AppColors.brandLight,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.brand.withValues(alpha: .35)),
         ),
@@ -876,10 +911,10 @@ class _OrderedRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.amberInk,
+                color: isDark ? pal.text1 : AppColors.amberInk,
                 height: 1.35,
               ),
             ),
@@ -893,6 +928,7 @@ class _OrderedRow extends StatelessWidget {
           ),
         ]),
       );
+  }
 }
 
 /// One tappable unused segment (adds itself to the end of the chosen order).
@@ -903,28 +939,30 @@ class _ChoiceRow extends StatelessWidget {
   const _ChoiceRow({required this.text, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    return GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: pal.surface,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.border, width: 1.5),
+            border: Border.all(color: pal.border, width: 1.5),
           ),
           child: Row(children: [
-            const Icon(Icons.add_circle_outline_rounded,
-                size: 18, color: AppColors.ink3),
+            Icon(Icons.add_circle_outline_rounded,
+                size: 18, color: pal.ink3),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: AppColors.ink1,
+                  color: pal.text1,
                   height: 1.35,
                 ),
               ),
@@ -932,6 +970,7 @@ class _ChoiceRow extends StatelessWidget {
           ]),
         ),
       );
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -971,6 +1010,7 @@ class SentenceFreeTextWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(question.type == QuestionType.sentenceOrder,
         'SentenceFreeTextWidget received wrong type: ${question.type}');
+    final pal = AppPalette.of(context);
 
     final words = _splitWords(question.words ?? '');
 
@@ -978,9 +1018,9 @@ class SentenceFreeTextWidget extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: pal.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1032,15 +1072,19 @@ class _WordChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: used ? AppColors.successMuted : Colors.white,
+        color: used
+            ? (isDark ? pal.successMuted : AppColors.successMuted)
+            : pal.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: used ? AppColors.success : AppColors.violetBorder,
+          color: used ? AppColors.success : (isDark ? AppColors.violet.withValues(alpha: .35) : AppColors.violetBorder),
         ),
       ),
       child: Row(
@@ -1057,7 +1101,7 @@ class _WordChip extends StatelessWidget {
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 height: 1.4,
-                color: used ? AppColors.ink3 : AppColors.ink1,
+                color: used ? pal.ink3 : pal.text1,
                 decoration:
                     used ? TextDecoration.lineThrough : TextDecoration.none,
               ),
@@ -1082,14 +1126,15 @@ class ReadingPassageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pal = AppPalette.of(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: pal.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (reading.img != null && reading.img!.isNotEmpty)
@@ -1098,19 +1143,19 @@ class ReadingPassageWidget extends StatelessWidget {
           const SizedBox(height: 12),
         Text(
           reading.title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: AppColors.ink1,
+            color: pal.text1,
           ),
         ),
         const SizedBox(height: 8),
         Text(
           reading.text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 1.6,
-            color: AppColors.ink2,
+            color: pal.ink2,
           ),
         ),
       ]),
@@ -1167,14 +1212,15 @@ class YesNoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(question.type == QuestionType.yesNo,
         'YesNoWidget received wrong type: ${question.type}');
+    final pal = AppPalette.of(context);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: pal.border),
       ),
       child: Row(children: [
         EngineQNum(index, onReport: onReport),
@@ -1182,10 +1228,10 @@ class YesNoWidget extends StatelessWidget {
         Expanded(
           child: Text(
             question.q ?? '',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: AppColors.ink1,
+              color: pal.text1,
             ),
           ),
         ),
@@ -1295,14 +1341,15 @@ class _FillBlankWidgetState extends State<FillBlankWidget> {
   Widget build(BuildContext context) {
     assert(widget.question.type == QuestionType.fillBlank,
         'FillBlankWidget received wrong type: ${widget.question.type}');
+    final pal = AppPalette.of(context);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: pal.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: pal.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1311,10 +1358,10 @@ class _FillBlankWidgetState extends State<FillBlankWidget> {
           Expanded(
             child: Text(
               widget.question.q ?? '',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: AppColors.ink1,
+                color: pal.text1,
                 height: 1.4,
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/db/history_db.dart';
 import '../../shared/theme/app_theme.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/widgets/history_card.dart';
 import '../../shared/widgets/pill_chip.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
@@ -53,23 +54,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Future<void> _clear() async {
     final conf = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: AppColors.surface,
+      builder: (c) {
+        final pal = AppPalette.of(c);
+        return AlertDialog(
+        backgroundColor: pal.surface,
         title: Text(AppLocalizations.of(context)!.clearHistoryTitle,
-            style: const TextStyle(color: AppColors.ink1)),
+            style: TextStyle(color: pal.text1)),
         content: Text(AppLocalizations.of(context)!.clearHistoryConfirm,
-            style: const TextStyle(color: AppColors.ink2)),
+            style: TextStyle(color: pal.ink2)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(c, false),
               child: Text(AppLocalizations.of(context)!.noWord,
-                  style: const TextStyle(color: AppColors.ink3))),
+                  style: TextStyle(color: pal.ink3))),
           TextButton(
               onPressed: () => Navigator.pop(c, true),
               child: Text(AppLocalizations.of(context)!.yesDelete,
                   style: const TextStyle(color: AppColors.err))),
         ],
-      ),
+      );
+      },
     );
     if (conf == true) {
       setState(() => _loading = true);
@@ -80,6 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _buildBody(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = AppPalette.of(context);
     if (_loading) {
       return const Center(
           child: CircularProgressIndicator(color: AppColors.brand));
@@ -127,8 +132,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     Text('${r['first_name']} ${r['last_name']}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AppColors.ink1,
+                        style: TextStyle(
+                            color: pal.text1,
                             fontSize: 15,
                             fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
@@ -179,7 +184,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     if (widget.embedded) {
       return ColoredBox(
-        color: AppColors.bg,
+        color: AppPalette.of(context).bg,
         child: Column(
           children: [
             if (_records.isNotEmpty)
@@ -194,17 +199,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ),
       );
     }
+    final pal = AppPalette.of(context);
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: pal.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: pal.surface,
         elevation: 1,
         title: Text(AppLocalizations.of(context)!.offlineHistoryTitle,
-            style: const TextStyle(
-                color: AppColors.ink1,
+            style: TextStyle(
+                color: pal.text1,
                 fontSize: 16,
                 fontWeight: FontWeight.bold)),
-        iconTheme: const IconThemeData(color: AppColors.ink1),
+        iconTheme: IconThemeData(color: pal.text1),
         actions: [
           if (_records.isNotEmpty)
             IconButton(
