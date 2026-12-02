@@ -25,6 +25,7 @@ import '../../core/services/update_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/widgets/language_switcher.dart';
 import '../../shared/widgets/pending_results_chip.dart';
 import '../../shared/widgets/update_popover.dart';
@@ -453,7 +454,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
-    final palette = _LoginPalette.from(context);
+    final palette = AppPalette.from(context);
     final viewportWidth = MediaQuery.sizeOf(context).width;
     final horizontalInset = viewportWidth < 520 ? 16.0 : 24.0;
 
@@ -595,7 +596,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _appVersionBadge(_LoginPalette palette) {
+  Widget _appVersionBadge(AppPalette palette) {
     if (_appVersion.isEmpty) return const SizedBox.shrink();
     return Text(
       'v$_appVersion',
@@ -612,7 +613,7 @@ class _LoginScreenState extends State<LoginScreen>
   // its hover/focus InkWell still fills the capsule. The inner transparent
   // Material keeps the ink above the capsule fill; clipBehavior trims it to
   // the pill's semicircular ends.
-  Widget _languageCapsule(_LoginPalette palette) => Container(
+  Widget _languageCapsule(AppPalette palette) => Container(
         key: const ValueKey('login-language-capsule'),
         height: 40,
         clipBehavior: Clip.antiAlias,
@@ -635,7 +636,7 @@ class _LoginScreenState extends State<LoginScreen>
         ),
       );
 
-  Widget _newTestsButton(_LoginPalette palette) {
+  Widget _newTestsButton(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     final downloadable = _catalogEntries
         .where((e) =>
@@ -697,7 +698,7 @@ class _LoginScreenState extends State<LoginScreen>
     context.push('/school_select').then((_) => _loadCatalog());
   }
 
-  Widget _updateBadge(_LoginPalette palette, {bool compact = false}) {
+  Widget _updateBadge(AppPalette palette, {bool compact = false}) {
     final info = _updateInfo;
     if (info == null) return const SizedBox.shrink();
     return UpdatePill(
@@ -716,7 +717,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildUnifiedCard(_LoginPalette palette) {
+  Widget _buildUnifiedCard(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return Stack(
       clipBehavior: Clip.none,
@@ -829,7 +830,6 @@ class _LoginScreenState extends State<LoginScreen>
         Container(
           width: 92,
           height: 92,
-          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: palette.surface,
             borderRadius: BorderRadius.circular(22),
@@ -842,7 +842,10 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ],
           ),
-          child: Image.asset('assets/logo.png', fit: BoxFit.contain),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(21),
+            child: Image.asset('assets/logo.png', fit: BoxFit.cover),
+          ),
         ),
       ],
     );
@@ -851,7 +854,7 @@ class _LoginScreenState extends State<LoginScreen>
   /// Shown only while a pack / LAN-client session has swapped the global
   /// `api`: the normal login form cannot work in that state, so say so and
   /// offer the one-tap way out. Never auto-exits (a student may be mid-exam).
-  Widget _buildOfflineSessionBanner(_LoginPalette palette) {
+  Widget _buildOfflineSessionBanner(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return ListenableBuilder(
       listenable: Listenable.merge(
@@ -919,7 +922,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildNetworkStatus(_LoginPalette palette) {
+  Widget _buildNetworkStatus(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return Consumer(
       builder: (context, ref, _) {
@@ -992,7 +995,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildSegmentedControl(_LoginPalette palette) {
+  Widget _buildSegmentedControl(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     final packTab = _packTab;
     return Container(
@@ -1078,7 +1081,7 @@ class _LoginScreenState extends State<LoginScreen>
     required IconData icon,
     required String label,
     required bool active,
-    required _LoginPalette palette,
+    required AppPalette palette,
     VoidCallback? onTap,
     bool disabled = false,
     String? badge,
@@ -1157,7 +1160,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildLoginForm(_LoginPalette palette) {
+  Widget _buildLoginForm(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return ClipRect(
       key: const ValueKey('login-form'),
@@ -1266,7 +1269,7 @@ class _LoginScreenState extends State<LoginScreen>
 
   Widget _buildPrimaryButton(
     AppLocalizations l10n,
-    _LoginPalette palette,
+    AppPalette palette,
   ) =>
       SizedBox(
         height: 50,
@@ -1343,7 +1346,7 @@ class _LoginScreenState extends State<LoginScreen>
         ),
       );
 
-  Widget _buildDiagnosticPanel(_LoginPalette palette) {
+  Widget _buildDiagnosticPanel(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
       key: const ValueKey('diagnostic-panel'),
@@ -1423,7 +1426,7 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   // ignore: unused_element
-  Widget _buildProctorPanel(_LoginPalette palette) {
+  Widget _buildProctorPanel(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
       key: const ValueKey('proctor-panel'),
@@ -1490,7 +1493,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildDivider(_LoginPalette palette) => Row(
+  Widget _buildDivider(AppPalette palette) => Row(
         children: [
           Expanded(child: Divider(color: palette.border, height: 1)),
           Padding(
@@ -1508,7 +1511,7 @@ class _LoginScreenState extends State<LoginScreen>
         ],
       );
 
-  Widget _buildOfflineActions(_LoginPalette palette) {
+  Widget _buildOfflineActions(AppPalette palette) {
     final l10n = AppLocalizations.of(context)!;
     return AnimatedSize(
       duration: const Duration(milliseconds: 180),
@@ -1567,7 +1570,7 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Widget _field({
-    required _LoginPalette palette,
+    required AppPalette palette,
     required TextEditingController controller,
     required FocusNode focusNode,
     required String label,
@@ -1674,81 +1677,6 @@ class _LoginScreenState extends State<LoginScreen>
           offset: const Offset(0, 6),
         ),
       ];
-}
-
-class _LoginPalette {
-  final Color canvas;
-  final Color canvasWarm;
-  final Color surface;
-  final Color fieldFill;
-  final Color segmentTrack;
-  final Color muted;
-  final Color hover;
-  final Color border;
-  final Color cardBorder;
-  final Color ink1;
-  final Color ink2;
-  final Color ink3;
-  final Color brandMuted;
-  final Color success;
-  final Color successMuted;
-
-  const _LoginPalette({
-    required this.canvas,
-    required this.canvasWarm,
-    required this.surface,
-    required this.fieldFill,
-    required this.segmentTrack,
-    required this.muted,
-    required this.hover,
-    required this.border,
-    required this.cardBorder,
-    required this.ink1,
-    required this.ink2,
-    required this.ink3,
-    required this.brandMuted,
-    required this.success,
-    required this.successMuted,
-  });
-
-  factory _LoginPalette.from(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark
-        ? const _LoginPalette(
-            canvas: Color(0xFF121214),
-            canvasWarm: Color(0xFF171412),
-            surface: Color(0xFF1E1E22),
-            fieldFill: Color(0xFF232328),
-            segmentTrack: Color(0xFF28282E),
-            muted: Color(0xFF28282E),
-            hover: Color(0xFF303037),
-            border: Color(0xFF38383F),
-            cardBorder: Color(0x0FFFFFFF),
-            ink1: Color(0xFFF7F7F8),
-            ink2: Color(0xFFA1A1AA),
-            ink3: Color(0xFF71717A),
-            brandMuted: Color(0xFF3B261C),
-            success: Color(0xFF22C98B),
-            successMuted: Color(0xFF17352C),
-          )
-        : const _LoginPalette(
-            canvas: Color(0xFFF8F9FA),
-            canvasWarm: Color(0xFFFAF7F2),
-            surface: Color(0xFFFFFFFF),
-            fieldFill: Color(0xFFFFFFFF),
-            segmentTrack: Color(0xFFF3F4F6),
-            muted: Color(0xFFF7F7F8),
-            hover: Color(0xFFF5F5F5),
-            border: Color(0xFFE5E7EB),
-            cardBorder: Color(0xFFF0F1F3),
-            ink1: Color(0xFF171717),
-            ink2: Color(0xFF6B7280),
-            ink3: Color(0xFF9CA3AF),
-            brandMuted: Color(0xFFFFF1E6),
-            success: Color(0xFF0F9A6E),
-            successMuted: Color(0xFFECFDF5),
-          );
-  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
