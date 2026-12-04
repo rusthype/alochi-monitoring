@@ -792,7 +792,11 @@ class _FilterBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: active ? AppColors.secondaryMuted : pal.surface,
+          color: !active
+              ? pal.surface
+              : pal.isDark
+                  ? AppColors.secondary.withValues(alpha: .16)
+                  : AppColors.secondaryMuted,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: active ? AppColors.secondary : pal.border),
         ),

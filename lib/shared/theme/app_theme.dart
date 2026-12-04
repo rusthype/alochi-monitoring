@@ -160,12 +160,12 @@ class AppTheme {
             borderRadius: BorderRadius.circular(16),
             side: const BorderSide(color: AppColors.darkBorder),
           ),
-          titleTextStyle: const TextStyle(
+          titleTextStyle: GoogleFonts.inter(
               color: AppColors.darkInk1,
               fontSize: 18,
               fontWeight: FontWeight.w700),
           contentTextStyle:
-              const TextStyle(color: AppColors.darkInk2, fontSize: 14),
+              GoogleFonts.inter(color: AppColors.darkInk2, fontSize: 14),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
           backgroundColor: AppColors.darkSurface,

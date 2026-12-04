@@ -6,6 +6,7 @@
 // (tab switcher, clear action) and the diagnostic filters look identical.
 import 'package:flutter/material.dart';
 
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import 'button_shape.dart';
 
@@ -44,11 +45,12 @@ class PillChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = (selectedAmount ?? (selected ? 1.0 : 0.0)).clamp(0.0, 1.0);
-    final fg = Color.lerp(AppColors.ink2, AppColors.brand, t)!;
+    final pal = context.pal;
+    final fg = Color.lerp(pal.ink2, AppColors.brand, t)!;
     final chip = BottomChip(
       fill: Color.lerp(
-          AppColors.surface, AppColors.brand.withValues(alpha: 0.12), t)!,
-      border: Color.lerp(AppColors.border, AppColors.brand, t)!,
+          pal.surface, AppColors.brand.withValues(alpha: 0.12), t)!,
+      border: Color.lerp(pal.border, AppColors.brand, t)!,
       height: 40,
       radius: _kCapsuleRadius,
       child: TextButton(

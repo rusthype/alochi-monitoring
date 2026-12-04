@@ -12,6 +12,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../../core/db/diagnostic_history_db.dart';
 import '../../../core/services/diagnostic_export_service.dart';
 import '../../../core/sync/sync_service.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/history_card.dart';
 import '../../offline/export_done_notice.dart' show revealInFolder;
@@ -263,8 +264,9 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
     final l10n = AppLocalizations.of(context)!;
     final filtered = _filtered;
     final hasPending = _records.any((r) => r['status'] == 'pending');
+    final pal = AppPalette.of(context);
     return ColoredBox(
-      color: AppColors.bg,
+      color: pal.bg,
       child: Column(
         children: [
           Padding(
@@ -299,6 +301,7 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                   ConstrainedBox(
                     constraints: btnMax,
                     child: TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: pal.link),
                       onPressed: _sending ? null : _flushThenReload,
                       icon: _sending
                           ? const SizedBox(
@@ -317,6 +320,13 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                 ConstrainedBox(
                   constraints: btnMax,
                   child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: pal.link,
+                      // The default dark outline is pure white.
+                      side: Theme.of(context).brightness == Brightness.dark
+                          ? BorderSide(color: pal.border)
+                          : null,
+                    ),
                     onPressed: (_exporting || filtered.isEmpty)
                         ? null
                         : _handleExportZip,
@@ -352,6 +362,8 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                                 style: const TextStyle(
                                     color: AppColors.error, fontSize: 14)),
                             TextButton(
+                              style: TextButton.styleFrom(
+                                  foregroundColor: pal.link),
                               onPressed: () {
                                 setState(() => _loading = true);
                                 _load();
@@ -403,8 +415,8 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                 Text('${r['student_name'] ?? ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: AppColors.ink1,
+                    style: TextStyle(
+                        color: AppPalette.of(context).text1,
                         fontSize: 15,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
@@ -437,7 +449,9 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                 TextButton(
                   onPressed: _sending ? null : _flushThenReload,
                   style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero, minimumSize: const Size(0, 28)),
+                      foregroundColor: AppPalette.of(context).link,
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 28)),
                   child: Text(l10n.diagnosticHistoryResendRow,
                       style: const TextStyle(fontSize: 11)),
                 ),

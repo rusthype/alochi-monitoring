@@ -23,6 +23,10 @@ class AppPalette {
   final Color success;
   final Color successMuted;
 
+  /// Text-button / violet label ink. Light value == AppColors.primary; the
+  /// indigo is unreadable on dark surfaces.
+  final Color link;
+
   // ── Neutrals mirroring AppColors (light value == the AppColors constant) ──
   // Note: light `surface`, `border`, `ink2`, `ink3` above already equal
   // AppColors.surface/border/ink2/ink3, so screens can use those directly.
@@ -70,6 +74,7 @@ class AppPalette {
     required this.brandMuted,
     required this.success,
     required this.successMuted,
+    required this.link,
     required this.text1,
     required this.bg,
     required this.pageBg,
@@ -102,6 +107,7 @@ class AppPalette {
             brandMuted: Color(0xFF3B261C),
             success: Color(0xFF22C98B),
             successMuted: Color(0xFF17352C),
+            link: Color(0xFFA78BFA),
             text1: Color(0xFFF7F7F8),
             bg: Color(0xFF121214),
             pageBg: Color(0xFF121214),
@@ -128,6 +134,7 @@ class AppPalette {
             brandMuted: Color(0xFFFFF1E6),
             success: Color(0xFF0F9A6E),
             successMuted: Color(0xFFECFDF5),
+            link: Color(0xFF4F46E5),
             text1: Color(0xFF1A1A1A),
             bg: Color(0xFFF8F8F6),
             pageBg: Color(0xFFFAFAFA),

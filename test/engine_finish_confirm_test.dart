@@ -20,6 +20,7 @@ import 'package:alochi_monitoring/core/db/queue_crypto.dart';
 import 'package:alochi_monitoring/core/engine/test_models.dart';
 import 'package:alochi_monitoring/core/engine/test_engine.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import 'package:alochi_monitoring/shared/theme/app_palette.dart';
 
 Map<String, dynamic> _specJson() => {
       'test_key': 'finish_confirm_test_v1',
@@ -65,6 +66,34 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('dark mode: the dialog Back button is not indigo on dark',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(brightness: Brightness.dark),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: TestEngine(
+        spec: TestSpec.fromJson(_specJson()),
+        variant: 1,
+        firstName: 'Ism',
+        lastName: 'Familiya',
+        school: '56',
+        studentId: '',
+        duration: const Duration(minutes: 10),
+        onComplete: (_, __) {},
+      ),
+    ));
+    addTearDown(() => tester.pumpWidget(const SizedBox()));
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+    await tester.tap(find.widgetWithText(ElevatedButton, l10n.finish));
+    await tester.pumpAndSettle();
+
+    final back = find.widgetWithText(TextButton, l10n.back);
+    expect(tester.widget<TextButton>(back).style!.foregroundColor!.resolve({}),
+        AppPalette.of(tester.element(back)).link);
   });
 
   testWidgets(

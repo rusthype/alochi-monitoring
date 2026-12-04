@@ -8,7 +8,7 @@
 // PillTopBar + rounded pill tab switcher (same chips as the diagnostic filters).
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
-import '../../shared/theme/app_theme.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/widgets/pill_chip.dart';
 import '../../shared/widgets/pill_top_bar.dart';
 import '../local_test/history_screen.dart';
@@ -31,7 +31,7 @@ class OfflineHistoryHubScreen extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: AppColors.bg,
+        backgroundColor: AppPalette.of(context).bg,
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

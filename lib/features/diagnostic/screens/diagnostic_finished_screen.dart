@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../../core/offline/offline_session.dart';
 import '../../../core/utils/student_name_formatter.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../core/db/offline_queue.dart';
 import '../widgets/celebration_particles.dart';
@@ -187,8 +188,11 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
       curve: Curves.easeOutBack,
     );
 
+    final pal = AppPalette.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: pal.bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -260,7 +264,9 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                                         color: AppColors.success,
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                            color: Colors.white, width: 2.5),
+                                            color:
+                                                isDark ? pal.bg : Colors.white,
+                                            width: 2.5),
                                       ),
                                       child: const Icon(
                                         Icons.check_rounded,
@@ -286,18 +292,17 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                                         locale))
                                 : (widget.title ?? l10n.diagnosticFinishedTitle),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.ink1,
+                              color: pal.text1,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
                             l10n.diagnosticFinishedSubtitle,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 15, color: AppColors.ink2),
+                            style: TextStyle(fontSize: 15, color: pal.ink2),
                           ),
                           const SizedBox(height: 16),
                           Wrap(
@@ -313,13 +318,13 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                                 _StatusPill(
                                   icon: Icons.check_circle_rounded,
                                   label: l10n.usbSavedTitle,
-                                  color: AppColors.success,
+                                  color: pal.success,
                                 )
                               else if (_pending == 0)
                                 _StatusPill(
                                   icon: Icons.check_circle_rounded,
                                   label: l10n.diagnosticFinishedSubmittedPill,
-                                  color: AppColors.success,
+                                  color: pal.success,
                                 )
                               else
                                 _StatusPill(
@@ -337,7 +342,7 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                               _StatusPill(
                                 icon: Icons.lock_rounded,
                                 label: l10n.diagnosticFinishedSecurePill,
-                                color: AppColors.violet,
+                                color: isDark ? pal.link : AppColors.violet,
                               ),
                             ],
                           ),
@@ -345,16 +350,23 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: AppColors.blueMuted,
+                              color: isDark
+                                  ? AppColors.blue.withValues(alpha: .12)
+                                  : AppColors.blueMuted,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.blueBorder),
+                              border: Border.all(
+                                  color: isDark
+                                      ? AppColors.blue.withValues(alpha: .35)
+                                      : AppColors.blueBorder),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.shield_rounded,
-                                  color: AppColors.blueInk,
+                                  color: isDark
+                                      ? AppColors.blueBorder
+                                      : AppColors.blueInk,
                                   size: 20,
                                 ),
                                 const SizedBox(width: 10),
@@ -362,9 +374,11 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                                   child: Text(
                                     l10n.diagnosticFinishedInfoNote,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
-                                      color: AppColors.blueInk,
+                                      color: isDark
+                                          ? AppColors.blueBorder
+                                          : AppColors.blueInk,
                                     ),
                                   ),
                                 ),
@@ -395,11 +409,12 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                           Text(
                             l10n.autoReturnTimerText(_secondsLeft),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.ink3),
+                            style: TextStyle(fontSize: 12, color: pal.ink3),
                           ),
                           const SizedBox(height: 6),
                           TextButton(
+                            style: TextButton.styleFrom(
+                                foregroundColor: pal.link),
                             onPressed: () =>
                                 setState(() => _isPaused = !_isPaused),
                             child: Text(_isPaused
@@ -456,7 +471,7 @@ class _SequentialStarsState extends State<_SequentialStars> {
             child: Icon(
               lit ? Icons.star_rounded : Icons.star_outline_rounded,
               size: i == 1 ? 30 : 24,
-              color: lit ? AppColors.gold : AppColors.ink3,
+              color: lit ? AppColors.gold : context.pal.ink3,
             ),
           ),
         );

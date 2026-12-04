@@ -969,6 +969,8 @@ class _TestEngineState extends State<TestEngine>
                 : l10n.finishConfirmAllAnsweredPrompt),
             actions: [
               TextButton(
+                style: TextButton.styleFrom(
+                    foregroundColor: AppPalette.of(dialogContext).link),
                 onPressed: () {
                   _startTimer();
                   Navigator.pop(dialogContext, false);

@@ -206,6 +206,8 @@ class _TestScreenState extends State<TestScreen>
               Text(AppLocalizations.of(context)!.unansweredWarning(unanswered)),
           actions: [
             TextButton(
+                style: TextButton.styleFrom(
+                    foregroundColor: AppPalette.of(dialogContext).link),
                 onPressed: () {
                   _startTimer();
                   Navigator.pop(dialogContext, false);
@@ -1207,7 +1209,10 @@ class _QuestionImage extends StatelessWidget {
                       Text(AppLocalizations.of(context)!.imageLoadFailed,
                           style: TextStyle(
                               fontSize: 11,
-                              color: AppPalette.of(context).ink3)),
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppPalette.of(context).ink2
+                                  : AppPalette.of(context).ink3)),
                     ])),
                   );
                 },

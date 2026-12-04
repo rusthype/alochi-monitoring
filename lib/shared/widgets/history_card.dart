@@ -5,6 +5,7 @@
 // empty state.
 import 'package:flutter/material.dart';
 
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 
 class HistoryCard extends StatelessWidget {
@@ -15,9 +16,9 @@ class HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.pal.surface,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.pal.border),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: .035),
@@ -40,11 +41,14 @@ class HistoryTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? AppColors.ink2;
+    final fg = color ?? context.pal.ink2;
+    final neutral = Theme.of(context).brightness == Brightness.dark
+        ? context.pal.muted
+        : AppColors.muted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color == null ? AppColors.muted : color!.withValues(alpha: .12),
+        color: color == null ? neutral : color!.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(100),
       ),
       child: Row(
@@ -85,9 +89,9 @@ class HistoryEmpty extends StatelessWidget {
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: context.pal.surface,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.pal.border),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: .035),
@@ -96,13 +100,13 @@ class HistoryEmpty extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(Icons.history_toggle_off_rounded,
-                  size: 40, color: AppColors.ink3),
+              child: Icon(Icons.history_toggle_off_rounded,
+                  size: 40, color: context.pal.ink3),
             ),
             const SizedBox(height: 16),
             Text(text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.ink2, fontSize: 16)),
+                style: TextStyle(color: context.pal.ink2, fontSize: 16)),
           ],
         ),
       );

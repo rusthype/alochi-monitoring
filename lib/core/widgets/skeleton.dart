@@ -41,6 +41,10 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    // A black tint is invisible on dark surfaces.
+    final tint = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : Colors.black;
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
@@ -48,7 +52,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: _animation.value * 0.1),
+            color: tint.withValues(alpha: _animation.value * 0.1),
             borderRadius: BorderRadius.circular(widget.borderRadius),
           ),
         );

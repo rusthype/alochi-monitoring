@@ -19,18 +19,31 @@ import 'test_models.dart';
 /// centered, in the same slot the raster image uses — keeps the monitoring look.
 Widget _buildQuestionSvg(String svg, {double height = 130}) {
   final ratio = svgAspectRatio(svg);
-  return Container(
-    margin: const EdgeInsets.only(bottom: 4),
-    alignment: Alignment.center,
-    child: SvgPicture.string(
-      svg,
-      height: height,
-      width: ratio == null ? null : height * ratio,
-      fit: BoxFit.contain,
-      placeholderBuilder: (_) => SizedBox(height: height),
-      // Malformed SVG: reuse the broken-image box instead of a permanent
-      // empty gap above the options.
-      errorBuilder: (_, __, ___) => brokenImagePlaceholder(height),
+  final picture = SvgPicture.string(
+    svg,
+    height: height,
+    width: ratio == null ? null : height * ratio,
+    fit: BoxFit.contain,
+    placeholderBuilder: (_) => SizedBox(height: height),
+    // Malformed SVG: reuse the broken-image box instead of a permanent
+    // empty gap above the options.
+    errorBuilder: (_, __, ___) => brokenImagePlaceholder(height),
+  );
+  return Builder(
+    builder: (context) => Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      alignment: Alignment.center,
+      // Diagrams are drawn with dark ink: in dark mode give them white paper.
+      child: Theme.of(context).brightness == Brightness.dark
+          ? Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: picture,
+            )
+          : picture,
     ),
   );
 }
@@ -112,6 +125,7 @@ Widget brokenImagePlaceholder(
     Builder(builder: (context) {
       final pal = AppPalette.of(context);
       final isDark = Theme.of(context).brightness == Brightness.dark;
+      final ink = isDark ? pal.ink2 : pal.ink3;
       return Container(
         height: height,
         decoration: BoxDecoration(
@@ -120,7 +134,7 @@ Widget brokenImagePlaceholder(
         ),
         child: Center(
           child: onRetry == null
-              ? Icon(Icons.broken_image_outlined, color: pal.ink3)
+              ? Icon(Icons.broken_image_outlined, color: ink)
               : InkWell(
                   onTap: onRetry,
                   borderRadius: BorderRadius.circular(10),
@@ -129,11 +143,11 @@ Widget brokenImagePlaceholder(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.broken_image_outlined, color: pal.ink3),
+                        Icon(Icons.broken_image_outlined, color: ink),
                         const SizedBox(height: 4),
                         Text(
                           retryLabel ?? '',
-                          style: TextStyle(fontSize: 12, color: pal.ink3),
+                          style: TextStyle(fontSize: 12, color: ink),
                         ),
                       ],
                     ),
