@@ -728,82 +728,75 @@ class _GroupSelectScreenState extends State<GroupSelectScreen> {
     }
 
     if (isLocked) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Opacity(
-          opacity: 0.6,
-          child: ColorFiltered(
-            colorFilter: const ColorFilter.matrix([
-              0.5,
-              0.5,
-              0.5,
-              0,
-              0,
-              0.5,
-              0.5,
-              0.5,
-              0,
-              0,
-              0.5,
-              0.5,
-              0.5,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              0,
-            ]),
-            child: _DoubleBezel(
-              child: Container(
-                color: pal.gray50,
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          entry.title,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: pal.gray700,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            const Icon(Icons.lock_rounded, size: 16, color: AppColors.error),
-                            const SizedBox(width: 6),
-                            Text(
-                              AppLocalizations.of(context)!.stillLocked,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.error),
-                            ),
-                          ],
-                        ),
-                      ],
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      final lockInk = isDark ? pal.ink2 : AppColors.error;
+      final card = _DoubleBezel(
+        child: Container(
+          color: pal.gray50,
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? pal.ink2 : pal.gray700,
+                      letterSpacing: -0.2,
                     ),
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: pal.gray100,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: pal.border),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Icon(Icons.lock_rounded, size: 16, color: lockInk),
+                      const SizedBox(width: 6),
+                      Text(
+                        AppLocalizations.of(context)!.stillLocked,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: lockInk),
                       ),
-                      child: Icon(Icons.lock_rounded,
-                          color: pal.ink3, size: 20),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
-            ),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: pal.gray100,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: pal.border),
+                ),
+                child: Icon(Icons.lock_rounded, color: pal.ink3, size: 20),
+              ),
+            ],
           ),
         ),
+      );
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        // Dark: the grey palette alone reads as disabled. Fading and
+        // desaturating on top of it made the label almost invisible.
+        child: isDark
+            ? card
+            : Opacity(
+                opacity: 0.6,
+                child: ColorFiltered(
+                  colorFilter: const ColorFilter.matrix([
+                    0.5, 0.5, 0.5, 0, 0, //
+                    0.5, 0.5, 0.5, 0, 0, //
+                    0.5, 0.5, 0.5, 0, 0, //
+                    0, 0, 0, 1, 0, //
+                  ]),
+                  child: card,
+                ),
+              ),
       );
     }
 

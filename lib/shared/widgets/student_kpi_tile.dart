@@ -35,9 +35,16 @@ class KpiTile extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+            // Dark: a wash of the icon's own colour instead of the pastel.
+            decoration: BoxDecoration(
+                color: pal.isDark ? iconColor.withValues(alpha: .2) : iconBg,
+                shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Icon(icon, color: iconColor, size: 20),
+            child: Icon(icon,
+                color: pal.isDark
+                    ? Color.lerp(iconColor, Colors.white, .35)
+                    : iconColor,
+                size: 20),
           ),
           const SizedBox(width: 10),
           Expanded(

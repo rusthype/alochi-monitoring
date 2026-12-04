@@ -1718,6 +1718,10 @@ class _SectionTabBarState extends State<_SectionTabBar> {
     final pal = AppPalette.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
+      // Full-width strip (tabs stay centred): a shrink-wrapped surface read as
+      // a floating block on dark.
+      width: double.infinity,
+      alignment: Alignment.center,
       color: pal.surface,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

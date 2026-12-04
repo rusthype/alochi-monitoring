@@ -521,6 +521,10 @@ class _TrendChartCard extends StatelessWidget {
       for (var i = 0; i < points.length; i++)
         FlSpot(i.toDouble(), points[i].score.toDouble()),
     ];
+    // At most ~8 date labels. Without an explicit interval fl_chart asks for
+    // fractional x values, which all truncate to the same point's date.
+    final step = (points.length / 8).ceil();
+    String day(int i) => DateFormat('dd.MM').format(points[i].date.toLocal());
     return LineChartData(
       minY: 0,
       maxY: 100,
@@ -545,12 +549,20 @@ class _TrendChartCard extends StatelessWidget {
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 28,
+            interval: step.toDouble(),
             getTitlesWidget: (v, meta) {
-              final i = v.toInt();
-              if (i < 0 || i >= points.length) return const SizedBox.shrink();
+              final i = v.round();
+              // Several tests on one day share a label: print it once.
+              if (v != i ||
+                  i < 0 ||
+                  i >= points.length ||
+                  i % step != 0 ||
+                  (i >= step && day(i) == day(i - step))) {
+                return const SizedBox.shrink();
+              }
               return Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text(DateFormat('dd.MM').format(points[i].date.toLocal()),
+                child: Text(day(i),
                     style: AppTextStyles.caption.copyWith(color: pal.ink3)),
               );
             },
@@ -1237,11 +1249,17 @@ class _SidePanel extends StatelessWidget {
                       Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(
-                            color: AppColors.primaryMuted, shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                            color: pal.isDark
+                                ? AppColors.primary.withValues(alpha: .24)
+                                : AppColors.primaryMuted,
+                            shape: BoxShape.circle),
                         alignment: Alignment.center,
-                        child:
-                            const Icon(Icons.refresh_rounded, color: AppColors.primary, size: 18),
+                        child: Icon(Icons.refresh_rounded,
+                            color: pal.isDark
+                                ? AppColors.darkLink
+                                : AppColors.primary,
+                            size: 18),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
