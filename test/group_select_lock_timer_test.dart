@@ -75,6 +75,41 @@ void main() {
     TestCache.exitMemoryMode();
   });
 
+  testWidgets('dark: a locked card is muted, not faded into the page',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    api = _Api(DateTime.now().toUtc().add(const Duration(hours: 1)));
+    await tester.runAsync(
+        () => TestCache.upsert('mon:timer', 'Timed test', 5, 1, _cachedTest));
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData(brightness: Brightness.dark),
+      locale: const Locale('uz'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const GroupSelectScreen(schoolCode: '1', schoolLabel: '1'),
+    ));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('5-A'));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final t = AppLocalizations.of(tester.element(find.byType(Scaffold).last))!;
+    expect(
+        find.ancestor(
+            of: find.text(t.stillLocked), matching: find.byType(ColorFiltered)),
+        findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 61));
+  });
+
   testWidgets('the lock lifts by itself at locked_until (server time)',
       (tester) async {
     tester.view.physicalSize = const Size(1400, 1000);

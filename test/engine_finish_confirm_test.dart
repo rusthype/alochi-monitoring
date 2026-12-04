@@ -68,6 +68,26 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  testWidgets('the section tab strip spans the whole window',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(_wrap(TestEngine(
+      spec: TestSpec.fromJson(_specJson()),
+      variant: 1,
+      firstName: 'Ism',
+      lastName: 'Familiya',
+      school: '1',
+      duration: const Duration(minutes: 20),
+      onComplete: (_, __) {},
+    )));
+    await tester.pump();
+    final strip = find
+        .byWidgetPredicate((w) => w.runtimeType.toString() == '_SectionTabBar');
+    expect(tester.getSize(strip).width,
+        tester.view.physicalSize.width / tester.view.devicePixelRatio);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('dark mode: the dialog Back button is not indigo on dark',
       (WidgetTester tester) async {
     await tester.pumpWidget(MaterialApp(
