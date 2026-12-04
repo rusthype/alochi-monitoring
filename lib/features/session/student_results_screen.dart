@@ -829,7 +829,6 @@ class _FilterBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: pal.border),
       ),
-      alignment: Alignment.center,
       child: DropdownButtonHideUnderline(
         child: DropdownButton<_SortMode>(
           value: sort,
