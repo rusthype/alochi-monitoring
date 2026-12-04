@@ -388,13 +388,15 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                           const SizedBox(height: 28),
                           Center(
                             child: SizedBox(
-                              width: 220,
                               height: 46,
                               child: ElevatedButton.icon(
                                 onPressed: _returnNow,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.brand,
                                   foregroundColor: Colors.white,
+                                  // At least 220 wide; longer labels grow the
+                                  // pill instead of wrapping.
+                                  minimumSize: const Size(220, 46),
                                   shape: const StadiumBorder(),
                                   elevation: 3,
                                   shadowColor:
@@ -413,8 +415,6 @@ class _DiagnosticFinishedScreenState extends State<DiagnosticFinishedScreen>
                           ),
                           const SizedBox(height: 6),
                           TextButton(
-                            style: TextButton.styleFrom(
-                                foregroundColor: pal.link),
                             onPressed: () =>
                                 setState(() => _isPaused = !_isPaused),
                             child: Text(_isPaused

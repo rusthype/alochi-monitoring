@@ -7,6 +7,7 @@
 // others still use as-is.
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/fraction_text.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class DiagnosticOptionCard extends StatelessWidget {
@@ -38,10 +39,10 @@ class DiagnosticOptionCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected
                   ? AppColors.brand.withValues(alpha: 0.08)
-                  : AppColors.surface,
+                  : context.pal.surface,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? AppColors.brand : AppColors.border,
+                color: selected ? AppColors.brand : context.pal.border,
                 width: selected ? 2 : 1,
               ),
             ),
@@ -53,15 +54,19 @@ class DiagnosticOptionCard extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected ? AppColors.brand : AppColors.pageBg,
+                    color: selected
+                        ? AppColors.brand
+                        : (context.isDark
+                            ? context.pal.muted
+                            : context.pal.pageBg),
                     border: Border.all(
-                      color: selected ? AppColors.brand : AppColors.border,
+                      color: selected ? AppColors.brand : context.pal.border,
                     ),
                   ),
                   child: Text(
                     label,
                     style: TextStyle(
-                      color: selected ? Colors.white : AppColors.ink2,
+                      color: selected ? Colors.white : context.pal.ink2,
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                     ),
@@ -72,7 +77,7 @@ class DiagnosticOptionCard extends StatelessWidget {
                   child: FractionText(
                     text,
                     style: TextStyle(
-                      color: selected ? AppColors.brand : AppColors.ink1,
+                      color: selected ? AppColors.brand : context.pal.text1,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       fontSize: 15,
                     ),

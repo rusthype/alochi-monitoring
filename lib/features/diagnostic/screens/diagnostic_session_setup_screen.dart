@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/hover_region.dart';
 import '../../../shared/widgets/pill_top_bar.dart';
@@ -119,7 +120,7 @@ class _DiagnosticSessionSetupScreenState
     final isSmall = MediaQuery.of(context).size.width < 800;
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: context.pal.pageBg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -217,17 +218,17 @@ class _DiagnosticSessionSetupScreenState
             fontSize: isSmall ? 32 : 40,
             height: 1.1,
             letterSpacing: -1.0,
-            color: AppColors.charcoal,
+            color: context.pal.charcoal,
           ),
         ),
         const SizedBox(height: 12),
         Text(
           AppLocalizations.of(context)!.testSessionInstruction,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w500,
             fontSize: 15,
             height: 1.5,
-            color: AppColors.stone,
+            color: context.pal.stone,
           ),
         ),
       ],
@@ -245,9 +246,12 @@ class _DiagnosticSessionSetupScreenState
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.pal.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+          border: Border.all(
+              color: (context.isDark
+                  ? context.pal.border
+                  : Colors.black.withValues(alpha: 0.05))),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.02),
@@ -287,20 +291,20 @@ class _DiagnosticSessionSetupScreenState
                       children: [
                         Text(
                           widget.schoolName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 18,
-                            color: AppColors.charcoal,
+                            color: context.pal.charcoal,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           widget.schoolCode,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 11,
                             letterSpacing: 1.0,
-                            color: AppColors.stone,
+                            color: context.pal.stone,
                           ),
                         ),
                       ],
@@ -310,7 +314,7 @@ class _DiagnosticSessionSetupScreenState
                     width: 32,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.pal.surface.withValues(alpha: 0.5),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.check_rounded,
@@ -321,26 +325,32 @@ class _DiagnosticSessionSetupScreenState
             ),
 
             const SizedBox(height: 24),
-            const Divider(color: Color(0x0D000000), height: 1),
+            Divider(
+                color: context.isDark
+                    ? context.pal.border
+                    : const Color(0x0D000000),
+                height: 1),
             const SizedBox(height: 20),
             Text(
               AppLocalizations.of(context)!.pinCodeRequired,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 11,
                 letterSpacing: 1.5,
-                color: AppColors.stone,
+                color: context.pal.stone,
               ),
             ),
             const SizedBox(height: 8),
             Container(
               decoration: BoxDecoration(
-                color: AppColors.pageBg,
+                color: context.pal.pageBg,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: _pinFocus.hasFocus
                       ? AppColors.accent.withValues(alpha: 0.5)
-                      : Colors.black.withValues(alpha: 0.05),
+                      : (context.isDark
+                          ? context.pal.border
+                          : Colors.black.withValues(alpha: 0.05)),
                 ),
               ),
               child: TextField(
@@ -353,7 +363,7 @@ class _DiagnosticSessionSetupScreenState
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                   letterSpacing: _obscure ? 4.0 : 2.0,
-                  color: AppColors.charcoal,
+                  color: context.pal.charcoal,
                 ),
                 decoration: InputDecoration(
                   hintText: AppLocalizations.of(context)!.enterPinCode,
@@ -361,13 +371,13 @@ class _DiagnosticSessionSetupScreenState
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                     letterSpacing: 0,
-                    color: AppColors.stone.withValues(alpha: 0.4),
+                    color: context.pal.stone.withValues(alpha: 0.4),
                   ),
                   prefixIcon: Icon(
                     Icons.lock_outline_rounded,
                     color: _pinFocus.hasFocus
                         ? AppColors.accent
-                        : AppColors.stone.withValues(alpha: 0.6),
+                        : context.pal.stone.withValues(alpha: 0.6),
                     size: 20,
                   ),
                   suffixIcon: IconButton(
@@ -375,11 +385,16 @@ class _DiagnosticSessionSetupScreenState
                       _obscure
                           ? Icons.visibility_rounded
                           : Icons.visibility_off_rounded,
-                      color: AppColors.stone.withValues(alpha: 0.6),
+                      color: context.pal.stone.withValues(alpha: 0.6),
                       size: 20,
                     ),
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
+                  // Dark theme inputs are filled and bordered; the wrapping
+                  // Container already paints this field.
+                  filled: context.isDark ? false : null,
+                  enabledBorder: context.isDark ? InputBorder.none : null,
+                  focusedBorder: context.isDark ? InputBorder.none : null,
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 16),
                 ),
@@ -417,10 +432,10 @@ class _DiagnosticSessionSetupScreenState
                     const SizedBox(width: 6),
                     Text(
                       AppLocalizations.of(context)!.diagnosticPinHelpText,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 12,
-                        color: AppColors.stone,
+                        color: context.pal.stone,
                       ),
                     ),
                   ],
@@ -432,10 +447,10 @@ class _DiagnosticSessionSetupScreenState
                     onTap: _goBack,
                     child: Text(
                       AppLocalizations.of(context)!.otherSchoolBtn,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
-                        color: AppColors.charcoal,
+                        color: context.pal.charcoal,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -457,9 +472,9 @@ class _DiagnosticSessionSetupScreenState
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppColors.pageBg.withValues(alpha: 0.0),
-            AppColors.pageBg.withValues(alpha: 0.8),
-            AppColors.pageBg,
+            context.pal.pageBg.withValues(alpha: 0.0),
+            context.pal.pageBg.withValues(alpha: 0.8),
+            context.pal.pageBg,
           ],
         ),
       ),
@@ -481,9 +496,11 @@ class _DiagnosticSessionSetupScreenState
                   decoration: BoxDecoration(
                     color: canSubmit
                         ? (isHovered && !_isChecking
-                            ? const Color(0xFF333333)
-                            : AppColors.charcoal)
-                        : AppColors.charcoal.withValues(alpha: 0.5),
+                            ? (context.isDark
+                                ? context.pal.gray700
+                                : const Color(0xFF333333))
+                            : context.pal.charcoal)
+                        : context.pal.charcoal.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(100),
                     boxShadow: canSubmit
                         ? [
@@ -506,11 +523,11 @@ class _DiagnosticSessionSetupScreenState
                           children: [
                             Text(
                               AppLocalizations.of(context)!.confirmBtn,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 15,
                                 letterSpacing: 0.5,
-                                color: Colors.white,
+                                color: context.pal.surface,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -521,7 +538,8 @@ class _DiagnosticSessionSetupScreenState
                                 fontWeight: FontWeight.w700,
                                 fontSize: 10,
                                 letterSpacing: 1.0,
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color:
+                                    context.pal.surface.withValues(alpha: 0.5),
                               ),
                             ),
                           ],

@@ -12,6 +12,7 @@
 // not this widget) carries progress instead.
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import 'diagnostic_widgets.dart';
 
@@ -79,7 +80,7 @@ class DiagnosticHeaderBar extends StatelessWidget {
                   child: Text(
                     studentName,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.ink3, fontSize: 13),
+                    style: TextStyle(color: context.pal.ink3, fontSize: 13),
                   ),
                 ),
                 if (classLabel.trim().isNotEmpty) ...[
@@ -106,16 +107,15 @@ class DiagnosticHeaderBar extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.timer_outlined,
-                    size: 17, color: AppColors.ink1),
+                Icon(Icons.timer_outlined, size: 17, color: context.pal.text1),
                 const SizedBox(width: 4),
                 Text(
                   '${_formatClock(remainingSeconds!)} ${l10n.timeLeftLabel}',
-                  style: const TextStyle(
-                    color: AppColors.ink1,
+                  style: TextStyle(
+                    color: context.pal.text1,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
               ],
@@ -158,28 +158,28 @@ class DiagnosticHeaderBar extends StatelessWidget {
                 children: [
                   Text(
                     l10n.diagnosticQuestionCounter(position, total),
-                    style: const TextStyle(
-                        color: AppColors.ink3,
+                    style: TextStyle(
+                        color: context.pal.ink3,
                         fontWeight: FontWeight.w600,
                         fontSize: 13),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     l10n.answeredLabel,
-                    style: const TextStyle(
-                        color: AppColors.ink3,
+                    style: TextStyle(
+                        color: context.pal.ink3,
                         fontWeight: FontWeight.w600,
                         fontSize: 13),
                   ),
                   if (remainingSeconds != null) ...[
                     const SizedBox(width: 12),
-                    const Icon(Icons.timer_outlined,
-                        size: 15, color: AppColors.ink3),
+                    Icon(Icons.timer_outlined,
+                        size: 15, color: context.pal.ink3),
                     const SizedBox(width: 4),
                     Text(
                       '${_formatClock(remainingSeconds!)} ${l10n.timeLeftLabel}',
-                      style: const TextStyle(
-                          color: AppColors.ink3,
+                      style: TextStyle(
+                          color: context.pal.ink3,
                           fontWeight: FontWeight.w600,
                           fontSize: 13),
                     ),
@@ -195,7 +195,7 @@ class DiagnosticHeaderBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: total > 0 ? (position / total).clamp(0.0, 1.0) : 0,
             minHeight: 6,
-            backgroundColor: AppColors.border,
+            backgroundColor: context.pal.border,
             valueColor: const AlwaysStoppedAnimation(AppColors.brand),
           ),
         ),
@@ -205,7 +205,7 @@ class DiagnosticHeaderBar extends StatelessWidget {
           children: [
             Text(
               studentName,
-              style: const TextStyle(color: AppColors.ink3, fontSize: 13),
+              style: TextStyle(color: context.pal.ink3, fontSize: 13),
             ),
             const SizedBox(width: 8),
             DiagnosticLanguageBadge(language: language),
@@ -245,14 +245,17 @@ class _GradePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: c.$1,
-        border: Border.all(color: c.$3),
+        color: context.tint(c.$1, c.$3),
+        border: Border.all(
+            color: context.isDark ? c.$3.withValues(alpha: .4) : c.$3),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label ?? '$grade-${AppLocalizations.of(context)!.gradeShort}',
-        style:
-            TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: c.$2),
+        style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            color: context.isDark ? c.$3 : c.$2),
       ),
     );
   }

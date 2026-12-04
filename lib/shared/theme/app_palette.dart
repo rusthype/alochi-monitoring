@@ -150,4 +150,10 @@ class AppPalette {
 
 extension AppPaletteX on BuildContext {
   AppPalette get pal => AppPalette.from(this);
+
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+
+  /// A pastel `*Muted` background in light; a faint [accent] wash on dark.
+  Color tint(Color lightMuted, Color accent) =>
+      isDark ? accent.withValues(alpha: .16) : lightMuted;
 }

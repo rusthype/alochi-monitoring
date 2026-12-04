@@ -5,7 +5,7 @@
 // but disabled: they can never be exported.
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
-import '../../../shared/theme/app_theme.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../data/diagnostic_export_schools.dart';
 
 Future<ExportSchool?> showDiagnosticExportSchoolDialog(
@@ -14,9 +14,9 @@ Future<ExportSchool?> showDiagnosticExportSchoolDialog(
   return showDialog<ExportSchool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      title: Text(l10n.selectSchool,
-          style: const TextStyle(color: AppColors.ink1)),
+      backgroundColor: context.pal.surface,
+      title:
+          Text(l10n.selectSchool, style: TextStyle(color: context.pal.text1)),
       content: SizedBox(
         width: 360,
         child: ListView(
@@ -24,10 +24,12 @@ Future<ExportSchool?> showDiagnosticExportSchoolDialog(
           children: [
             for (final s in schools.resolved)
               ListTile(
-                title: Text(s.name,
-                    style: const TextStyle(color: AppColors.ink1)),
+                title: Text(s.name, style: TextStyle(color: context.pal.text1)),
                 trailing: Text('${s.records.length}',
-                    style: const TextStyle(color: AppColors.ink3)),
+                    style: TextStyle(
+                        color: context.isDark
+                            ? context.pal.ink2
+                            : context.pal.ink3)),
                 onTap: () => Navigator.of(ctx).pop(s),
               ),
             if (schools.unresolvedCount > 0)
@@ -36,7 +38,7 @@ Future<ExportSchool?> showDiagnosticExportSchoolDialog(
                 title: Text(
                     l10n.diagnosticExportUnresolvedTitle(
                         schools.unresolvedCount),
-                    style: const TextStyle(color: AppColors.ink3)),
+                    style: TextStyle(color: context.pal.ink3)),
                 subtitle: Text(l10n.diagnosticExportUnresolvedHint),
               ),
           ],
@@ -46,7 +48,8 @@ Future<ExportSchool?> showDiagnosticExportSchoolDialog(
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(),
           child: Text(l10n.cancel,
-              style: const TextStyle(color: AppColors.ink3)),
+              style: TextStyle(
+                  color: context.isDark ? context.pal.ink2 : context.pal.ink3)),
         ),
       ],
     ),

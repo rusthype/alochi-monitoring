@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../../core/api/api_error_text.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../data/diagnostic_kiosk_api.dart';
 import '../data/diagnostic_school_list.dart';
@@ -152,11 +153,11 @@ class _DiagnosticSchoolSelectScreenState
         const SizedBox(height: 12),
         Text(
           l10n.diagnosticSelectSchoolPrompt,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.bold,
             letterSpacing: -0.5,
-            color: AppColors.ink1,
+            color: context.pal.text1,
           ),
         ),
         const SizedBox(height: 24),
@@ -170,7 +171,7 @@ class _DiagnosticSchoolSelectScreenState
             padding: const EdgeInsets.symmetric(vertical: 40),
             child: Text(
               l10n.diagnosticNoSchools,
-              style: const TextStyle(fontSize: 16, color: AppColors.ink3),
+              style: TextStyle(fontSize: 16, color: context.pal.ink3),
             ),
           )
         else

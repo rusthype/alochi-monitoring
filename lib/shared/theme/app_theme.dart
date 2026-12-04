@@ -135,7 +135,19 @@ class AppTheme {
           hintStyle: const TextStyle(color: AppColors.darkInk3, fontSize: 14),
           errorStyle: const TextStyle(color: AppColors.err, fontSize: 12),
         ),
-        dividerTheme: const DividerThemeData(color: AppColors.darkBorder, space: 0),
+        dividerTheme:
+            const DividerThemeData(color: AppColors.darkBorder, space: 0),
+        // The indigo `primary` is unreadable as a button label on dark, and
+        // the default dark outline is pure white.
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: AppColors.darkLink),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.darkLink,
+            side: const BorderSide(color: AppColors.darkOutline),
+          ),
+        ),
         dropdownMenuTheme: DropdownMenuThemeData(
           menuStyle: MenuStyle(
             backgroundColor:

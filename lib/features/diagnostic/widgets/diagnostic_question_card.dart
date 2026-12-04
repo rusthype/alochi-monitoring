@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/widgets/fraction_text.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/app_network_image.dart';
 import '../../../shared/utils/svg_aspect.dart';
@@ -51,9 +52,9 @@ class DiagnosticQuestionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.pal.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.pal.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,8 +64,8 @@ class DiagnosticQuestionCard extends StatelessWidget {
             children: [
               Text(
                 l10n.questionIndex(position),
-                style: const TextStyle(
-                  color: AppColors.ink3,
+                style: TextStyle(
+                  color: context.pal.ink3,
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -83,13 +84,14 @@ class DiagnosticQuestionCard extends StatelessWidget {
                           Icon(
                             flagged ? Icons.flag : Icons.outlined_flag,
                             size: 16,
-                            color: flagged ? AppColors.amber : AppColors.ink3,
+                            color: flagged ? AppColors.amber : context.pal.ink3,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             l10n.flagQuestionButton,
                             style: TextStyle(
-                              color: flagged ? AppColors.amber : AppColors.ink3,
+                              color:
+                                  flagged ? AppColors.amber : context.pal.ink3,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
                             ),
@@ -116,7 +118,7 @@ class DiagnosticQuestionCard extends StatelessWidget {
             style: TextStyle(
               fontSize: isCompact(context) ? 17 : 21,
               fontWeight: FontWeight.bold,
-              color: AppColors.ink1,
+              color: context.pal.text1,
             ),
           ),
           if (imageUrl.isNotEmpty) ...[
@@ -135,23 +137,26 @@ class DiagnosticQuestionCard extends StatelessWidget {
             ConstrainedBox(
               constraints:
                   BoxConstraints(maxHeight: clampedMediaHeight(context)),
-              child: SvgPicture.string(
-                svgVisual,
-                width: () {
-                  final ratio = svgAspectRatio(svgVisual);
-                  return ratio == null
-                      ? null
-                      : clampedMediaHeight(context) * ratio;
-                }(),
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.err.withValues(alpha: 0.07),
-                    borderRadius: BorderRadius.circular(12),
+              child: _paper(
+                context,
+                SvgPicture.string(
+                  svgVisual,
+                  width: () {
+                    final ratio = svgAspectRatio(svgVisual);
+                    return ratio == null
+                        ? null
+                        : clampedMediaHeight(context) * ratio;
+                  }(),
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.err.withValues(alpha: 0.07),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(Icons.image_not_supported_outlined,
+                        color: context.pal.ink3),
                   ),
-                  child: const Icon(Icons.image_not_supported_outlined,
-                      color: AppColors.ink3),
                 ),
               ),
             ),
@@ -160,4 +165,16 @@ class DiagnosticQuestionCard extends StatelessWidget {
       ),
     );
   }
+
+  /// Diagrams are drawn with dark ink: on dark give them white paper.
+  Widget _paper(BuildContext context, Widget picture) => !context.isDark
+      ? picture
+      : Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: picture,
+        );
 }

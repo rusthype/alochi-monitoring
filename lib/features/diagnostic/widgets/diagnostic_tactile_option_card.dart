@@ -8,6 +8,7 @@
 // 2px on tap for tactile feedback.
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/fraction_text.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class DiagnosticTactileOptionCard extends StatefulWidget {
@@ -65,18 +66,41 @@ class _DiagnosticTactileOptionCardState
   bool _pressed = false;
 
   (Color, Color) get _badgeColors {
+    // (pastel fill, ink, accent, ink on dark)
+    final (Color, Color, Color, Color) c;
     switch (widget.label) {
       case 'A':
-        return (AppColors.violetMuted, AppColors.violetInk);
+        c = (
+          AppColors.violetMuted,
+          AppColors.violetInk,
+          AppColors.violet,
+          AppColors.violetBorder
+        );
       case 'B':
-        return (AppColors.blueMuted, AppColors.blueInk);
+        c = (
+          AppColors.blueMuted,
+          AppColors.blueInk,
+          AppColors.blue,
+          AppColors.blueBorder
+        );
       case 'C':
-        return (AppColors.amberBorder, AppColors.amberDark);
+        c = (
+          AppColors.amberBorder,
+          AppColors.amberDark,
+          AppColors.amber,
+          AppColors.amberBorder
+        );
       case 'D':
-        return (AppColors.emeraldMuted, AppColors.emeraldInk);
+        c = (
+          AppColors.emeraldMuted,
+          AppColors.emeraldInk,
+          AppColors.emerald,
+          AppColors.correctBorder
+        );
       default:
-        return (AppColors.pageBg, AppColors.ink2);
+        return (context.pal.pageBg, context.pal.ink2);
     }
+    return context.isDark ? (c.$3.withValues(alpha: .24), c.$4) : (c.$1, c.$2);
   }
 
   // ponytail: BoxDecoration.border forbids a borderRadius when side colors
@@ -92,8 +116,10 @@ class _DiagnosticTactileOptionCardState
   @override
   Widget build(BuildContext context) {
     final (badgeBg, badgeInk) = _badgeColors;
-    final borderColor = widget.selected ? AppColors.brand : AppColors.border;
-    final edgeColor = widget.selected ? _brandDark : _borderDark;
+    final borderColor = widget.selected ? AppColors.brand : context.pal.border;
+    final edgeColor = widget.selected
+        ? _brandDark
+        : (context.isDark ? context.pal.hover : _borderDark);
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
@@ -129,8 +155,11 @@ class _DiagnosticTactileOptionCardState
                 // low-contrast orange block with unreadable text (found via
                 // a real local run) instead of a pale card with a thin
                 // accent edge.
-                color:
-                    widget.selected ? AppColors.brandLight : AppColors.surface,
+                color: widget.selected
+                    ? (context.isDark
+                        ? context.pal.brandMuted
+                        : AppColors.brandLight)
+                    : context.pal.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: borderColor,
@@ -160,8 +189,9 @@ class _DiagnosticTactileOptionCardState
                       widget.text,
                       style:
                           DiagnosticTactileOptionCard.optionTextStyle.copyWith(
-                        color:
-                            widget.selected ? AppColors.brand : AppColors.ink1,
+                        color: widget.selected
+                            ? AppColors.brand
+                            : context.pal.text1,
                         fontWeight: widget.selected
                             ? FontWeight.w700
                             : DiagnosticTactileOptionCard

@@ -9,6 +9,7 @@
 // this row in its own centered/floating dock chrome.
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class DiagnosticBottomNav extends StatelessWidget {
@@ -52,8 +53,8 @@ class DiagnosticBottomNav extends StatelessWidget {
               label: Text(l10n.previousButton,
                   style: const TextStyle(fontWeight: FontWeight.w700)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.ink2,
-                side: const BorderSide(color: AppColors.border),
+                foregroundColor: context.pal.ink2,
+                side: BorderSide(color: context.pal.border),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10)),
               ),
@@ -74,7 +75,7 @@ class DiagnosticBottomNav extends StatelessWidget {
             icon: const Icon(Icons.flag_outlined, size: 18),
             label: Text(l10n.finishTestButton,
                 style: const TextStyle(fontWeight: FontWeight.w600)),
-            style: TextButton.styleFrom(foregroundColor: AppColors.ink2),
+            style: TextButton.styleFrom(foregroundColor: context.pal.ink2),
           ),
           const Spacer(),
         ],

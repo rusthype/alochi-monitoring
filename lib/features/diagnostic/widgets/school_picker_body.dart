@@ -88,7 +88,7 @@ class SchoolPickerErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.errorMuted,
+        color: context.tint(AppColors.errorMuted, AppColors.error),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.error.withValues(alpha: 0.2)),
       ),
@@ -99,8 +99,9 @@ class SchoolPickerErrorBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: AppColors.error,
+              style: TextStyle(
+                color:
+                    context.isDark ? AppColors.dangerBorder : AppColors.error,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -226,7 +227,9 @@ class _SchoolPickerBodyState extends State<SchoolPickerBody> {
             decoration: InputDecoration(
               hintText: l10n.diagnosticSchoolSearchHint,
               hintStyle: TextStyle(fontSize: 14, color: pal.ink3),
-              prefixIcon: Icon(Icons.search_rounded, color: pal.ink3),
+              // Light keeps the theme's default icon ink.
+              prefixIcon: Icon(Icons.search_rounded,
+                  color: context.isDark ? pal.ink3 : null),
               filled: true,
               fillColor: pal.surface,
               contentPadding:

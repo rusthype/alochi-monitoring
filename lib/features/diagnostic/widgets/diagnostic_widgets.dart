@@ -79,18 +79,18 @@ class DiagnosticStepIndicator extends StatelessWidget {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: active ? AppColors.brand : AppColors.gray200,
+            color: active ? AppColors.brand : context.pal.gray200,
             shape: BoxShape.circle,
           ),
         ),
         const SizedBox(width: 12),
         Text(
           text.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 2.0,
-            color: AppColors.ink3,
+            color: context.pal.ink3,
           ),
         ),
       ],
@@ -238,11 +238,11 @@ class DiagnosticStudentCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: isSelected
                 ? AppColors.brand.withValues(alpha: 0.05)
-                : AppColors.pageBg,
+                : (context.isDark ? context.pal.surface : context.pal.pageBg),
             border: Border.all(
               color: isSelected
                   ? AppColors.brand.withValues(alpha: 0.4)
-                  : AppColors.border,
+                  : context.pal.border,
             ),
             borderRadius: BorderRadius.circular(12),
           ),
@@ -252,17 +252,19 @@ class DiagnosticStudentCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.brand : Colors.white,
+                  color: isSelected
+                      ? AppColors.brand
+                      : (context.isDark ? context.pal.muted : Colors.white),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSelected ? AppColors.brand : AppColors.border,
+                    color: isSelected ? AppColors.brand : context.pal.border,
                   ),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   initial,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.ink2,
+                    color: isSelected ? Colors.white : context.pal.ink2,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -277,7 +279,7 @@ class DiagnosticStudentCard extends StatelessWidget {
                     Text(
                       name,
                       style: TextStyle(
-                        color: isSelected ? AppColors.brand : AppColors.ink1,
+                        color: isSelected ? AppColors.brand : context.pal.text1,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -305,8 +307,8 @@ class DiagnosticStudentCard extends StatelessWidget {
                 Tooltip(
                   message: AppLocalizations.of(context)!
                       .diagnosticOnlineRequiredTooltip,
-                  child: const Icon(Icons.wifi_tethering,
-                      size: 14, color: AppColors.ink3),
+                  child: Icon(Icons.wifi_tethering,
+                      size: 14, color: context.pal.ink3),
                 ),
               ],
               if (status != null) ...[
@@ -318,10 +320,14 @@ class DiagnosticStudentCard extends StatelessWidget {
                 width: 20,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.brand : Colors.white,
+                  color: isSelected ? AppColors.brand : context.pal.surface,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isSelected ? AppColors.brand : Colors.grey.shade300,
+                    color: isSelected
+                        ? AppColors.brand
+                        : (context.isDark
+                            ? context.pal.ink3
+                            : Colors.grey.shade300),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -396,7 +402,7 @@ class _PendingApprovalBadge extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 150),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: AppColors.secondaryMuted,
+          color: context.tint(AppColors.secondaryMuted, AppColors.secondary),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -460,7 +466,7 @@ class _AttemptStatusBadge extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 1.5),
+          border: Border.all(color: context.pal.surface, width: 1.5),
           boxShadow: [
             BoxShadow(
               color: color.withValues(alpha: 0.35),
@@ -499,7 +505,9 @@ class DiagnosticLanguageBadge extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: isRu ? Colors.purple.shade700 : Colors.teal.shade700,
+          color: context.isDark
+              ? (isRu ? Colors.purple.shade200 : Colors.teal.shade200)
+              : (isRu ? Colors.purple.shade700 : Colors.teal.shade700),
         ),
       ),
     );
@@ -535,7 +543,7 @@ class DiagnosticBottomCta extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               height: 56,
               decoration: BoxDecoration(
-                color: enabled ? AppColors.ink1 : AppColors.border,
+                color: enabled ? context.pal.text1 : context.pal.border,
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: enabled
                     ? [
@@ -557,8 +565,13 @@ class DiagnosticBottomCta extends StatelessWidget {
                       child: Text(
                         label,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          // The pill is near-white on dark.
+                          color: !context.isDark
+                              ? Colors.white
+                              : (enabled
+                                  ? context.pal.surface
+                                  : context.pal.ink2),
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                         ),
@@ -569,7 +582,11 @@ class DiagnosticBottomCta extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: enabled ? AppColors.brand : Colors.grey.shade400,
+                      color: enabled
+                          ? AppColors.brand
+                          : (context.isDark
+                              ? context.pal.hover
+                              : Colors.grey.shade400),
                       shape: BoxShape.circle,
                     ),
                     child: loading

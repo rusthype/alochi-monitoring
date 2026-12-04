@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 
 /// `warning` = admin message (rendered with the "Administrator warning:"
@@ -86,15 +87,23 @@ class _ProctorToastBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final isWarning = entry.kind != ProctorToastKind.extended;
     final l10n = AppLocalizations.of(context)!;
+    final isDark = context.isDark;
+    final accent = isWarning ? AppColors.amber : AppColors.emerald;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       constraints: const BoxConstraints(maxWidth: 320),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isWarning ? AppColors.secondaryMuted : AppColors.successMuted,
+        // Opaque on dark too: the toast floats over the question.
+        color: isDark
+            ? Color.alphaBlend(
+                accent.withValues(alpha: .18), context.pal.surface)
+            : (isWarning ? AppColors.secondaryMuted : AppColors.successMuted),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isWarning ? AppColors.amberBorder : AppColors.emerald,
+          color: isDark
+              ? accent.withValues(alpha: .5)
+              : (isWarning ? AppColors.amberBorder : AppColors.emerald),
         ),
         boxShadow: [
           BoxShadow(
@@ -107,7 +116,9 @@ class _ProctorToastBanner extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(
           isWarning ? Icons.warning_amber_rounded : Icons.alarm_add_rounded,
-          color: isWarning ? AppColors.amberDark : AppColors.success,
+          color: isDark
+              ? accent
+              : (isWarning ? AppColors.amberDark : AppColors.success),
           size: 20,
         ),
         const SizedBox(width: 8),
@@ -119,7 +130,11 @@ class _ProctorToastBanner extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 13,
-              color: isWarning ? AppColors.amberInk : AppColors.emeraldInk,
+              color: isDark
+                  ? (isWarning
+                      ? AppColors.amberBorder
+                      : AppColors.correctBorder)
+                  : (isWarning ? AppColors.amberInk : AppColors.emeraldInk),
             ),
           ),
         ),

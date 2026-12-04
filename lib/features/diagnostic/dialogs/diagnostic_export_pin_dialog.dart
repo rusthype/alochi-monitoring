@@ -7,6 +7,7 @@
 // screen shows. No PIN is stored or logged here.
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../data/diagnostic_pin_verifier.dart';
 
@@ -78,9 +79,9 @@ class _DiagnosticExportPinDialogState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.pal.surface,
       title: Text(l10n.diagnosticPinDialogTitle,
-          style: const TextStyle(color: AppColors.ink1)),
+          style: TextStyle(color: context.pal.text1)),
       content: TextField(
         controller: _pinCtrl,
         autofocus: true,
@@ -102,7 +103,8 @@ class _DiagnosticExportPinDialogState
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel,
-              style: const TextStyle(color: AppColors.ink3)),
+              style: TextStyle(
+                  color: context.isDark ? context.pal.ink2 : context.pal.ink3)),
         ),
         TextButton(
           onPressed: _checking ? null : _confirm,

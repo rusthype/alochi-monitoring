@@ -33,6 +33,7 @@ import '../../../core/sync/sync_service.dart';
 import '../../../core/services/heartbeat_service.dart';
 import '../../../core/services/proctor_service.dart';
 import '../../../core/services/window_kiosk_win.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/widgets/proctor_toast.dart';
 import '../data/diagnostic_kiosk_api.dart';
@@ -2249,7 +2250,7 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
     final q = _question;
     final transition = _transition;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.pal.bg,
       // Digit/letter answer-select, Enter/Space next, Backspace/← previous,
       // F flag, Ctrl+=/Ctrl+- zoom — see the guarded *ByKeyboard methods
       // above for the exact fixed-variant/submitting guards each one
@@ -2368,10 +2369,10 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
             _subjectLabel(l10n, transition.to),
           ),
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: AppColors.ink1,
+            color: context.pal.text1,
           ),
         ),
       ),
@@ -2418,7 +2419,7 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
           margin: const EdgeInsets.all(24),
           padding: const EdgeInsets.all(28),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.pal.surface,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
@@ -2447,7 +2448,7 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
                 style: TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
-                  color: _subjectsEmpty ? AppColors.ink1 : AppColors.error,
+                  color: _subjectsEmpty ? context.pal.text1 : AppColors.error,
                 ),
               ),
               if (subtitle != null) ...[
@@ -2455,7 +2456,7 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.ink2),
+                  style: TextStyle(color: context.pal.ink2),
                 ),
               ],
               const SizedBox(height: 24),
@@ -2471,11 +2472,11 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
                         overflow: TextOverflow.ellipsis,
                       ),
                       style: errorActionStyle().copyWith(
-                        foregroundColor: const WidgetStatePropertyAll(
-                          AppColors.ink2,
+                        foregroundColor: WidgetStatePropertyAll(
+                          context.pal.ink2,
                         ),
-                        side: const WidgetStatePropertyAll(
-                          BorderSide(color: AppColors.border),
+                        side: WidgetStatePropertyAll(
+                          BorderSide(color: context.pal.border),
                         ),
                       ),
                     ),
@@ -2689,7 +2690,7 @@ class _DiagnosticTestRunnerScreenState extends State<DiagnosticTestRunnerScreen>
                     vertical: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.pal.surface,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
@@ -2736,7 +2737,7 @@ class _ZoomButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: DecoratedBox(
-        // AppColors.surface (white) on AppColors.pageBg (near-white) is
+        // context.pal.surface (white) on context.pal.pageBg (near-white) is
         // visually indistinguishable at rest, so without this border the
         // button is invisible until something paints on top of it — e.g.
         // Material's default keyboard-focus state-layer circle, which then
@@ -2744,15 +2745,15 @@ class _ZoomButton extends StatelessWidget {
         // Tab-focus. The border keeps the button legible at all times.
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.pal.border),
         ),
         child: IconButton(
           icon: Icon(icon, size: 20),
           onPressed: onTap,
-          color: AppColors.ink2,
-          disabledColor: AppColors.ink3,
+          color: context.pal.ink2,
+          disabledColor: context.pal.ink3,
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.pal.surface,
             shape: const CircleBorder(),
           ),
         ),

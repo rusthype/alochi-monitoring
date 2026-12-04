@@ -4,6 +4,7 @@
 // export is then unprotected, so the operator must confirm explicitly.
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 
 Future<bool?> showDiagnosticExportNoPinConfirm(BuildContext context) {
@@ -11,16 +12,17 @@ Future<bool?> showDiagnosticExportNoPinConfirm(BuildContext context) {
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.pal.surface,
       title: Text(l10n.diagnosticExportZipButton,
-          style: const TextStyle(color: AppColors.ink1)),
+          style: TextStyle(color: context.pal.text1)),
       content: Text(l10n.diagnosticExportNoPinConfirm,
-          style: const TextStyle(color: AppColors.ink1)),
+          style: TextStyle(color: context.pal.text1)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
           child: Text(l10n.cancel,
-              style: const TextStyle(color: AppColors.ink3)),
+              style: TextStyle(
+                  color: context.isDark ? context.pal.ink2 : context.pal.ink3)),
         ),
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(true),

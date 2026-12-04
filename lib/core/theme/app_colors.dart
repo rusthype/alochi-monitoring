@@ -111,8 +111,12 @@ class AppColors {
   // respond to dark mode — see student_settings_screen.dart file header).
   static const Color darkBg      = Color(0xFF121212);
   static const Color darkSurface = Color(0xFF1E1E1E);
-  static const Color darkBorder  = Color(0xFF2C2C2C);
-  static const Color darkInk1    = Color(0xFFFFFFFF);
-  static const Color darkInk2    = Color(0xFF9CA3AF);
-  static const Color darkInk3    = Color(0xFF71767F);
+  static const Color darkBorder = Color(0xFF2C2C2C);
+  static const Color darkInk1 = Color(0xFFFFFFFF);
+  static const Color darkInk2 = Color(0xFF9CA3AF);
+  static const Color darkInk3 = Color(0xFF71767F);
+
+  /// Violet text ink / button labels on dark (indigo is unreadable there).
+  static const Color darkLink = Color(0xFFA78BFA);
+  static const Color darkOutline = Color(0xFF48484F);
 }

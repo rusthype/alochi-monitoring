@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../../core/api/api_error_text.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../data/diagnostic_kiosk_api.dart';
 import '../providers/diagnostic_locale_provider.dart';
@@ -125,7 +126,7 @@ class _DiagnosticClassSelectScreenState
             .length >
         1;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.pal.bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -145,11 +146,11 @@ class _DiagnosticClassSelectScreenState
                               const SizedBox(height: 12),
                               Text(
                                 l10n.diagnosticSelectClass,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 32,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: -0.5,
-                                  color: AppColors.ink1,
+                                  color: context.pal.text1,
                                 ),
                               ),
                               const SizedBox(height: 24),
@@ -160,7 +161,8 @@ class _DiagnosticClassSelectScreenState
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: AppColors.errorMuted,
+                                    color: context.tint(
+                                        AppColors.errorMuted, AppColors.error),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                         color: AppColors.error
@@ -172,9 +174,12 @@ class _DiagnosticClassSelectScreenState
                                           color: AppColors.error, size: 20),
                                       const SizedBox(width: 12),
                                       Expanded(
-                                        child: Text(localizedApiError(l10n, _error!),
-                                            style: const TextStyle(
-                                                color: AppColors.error,
+                                        child: Text(
+                                            localizedApiError(l10n, _error!),
+                                            style: TextStyle(
+                                                color: context.isDark
+                                                    ? AppColors.dangerBorder
+                                                    : AppColors.error,
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w500)),
                                       ),
@@ -191,8 +196,8 @@ class _DiagnosticClassSelectScreenState
                                       const EdgeInsets.symmetric(vertical: 40),
                                   child: Text(
                                     l10n.diagnosticNoClasses,
-                                    style: const TextStyle(
-                                        fontSize: 16, color: AppColors.ink3),
+                                    style: TextStyle(
+                                        fontSize: 16, color: context.pal.ink3),
                                   ),
                                 )
                               else

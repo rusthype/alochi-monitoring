@@ -5,6 +5,7 @@
 // UI-only freehand drawing — nothing is saved or submitted anywhere.
 import 'package:flutter/material.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 
 /// Height the runner's floating bottom nav dock occupies from the bottom
@@ -62,7 +63,7 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
           child: Container(
             margin: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.pal.surface,
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
@@ -76,10 +77,12 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
               children: [
                 Container(
                   padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
-                  decoration: const BoxDecoration(
-                    color: AppColors.secondaryMuted,
+                  decoration: BoxDecoration(
+                    color: context.isDark
+                        ? context.pal.brandMuted
+                        : AppColors.secondaryMuted,
                     borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(24)),
+                        const BorderRadius.vertical(top: Radius.circular(24)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -90,8 +93,8 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
                           const SizedBox(width: 10),
                           Text(
                             l10n.diagnosticScratchpadButton,
-                            style: const TextStyle(
-                              color: AppColors.ink1,
+                            style: TextStyle(
+                              color: context.pal.text1,
                               fontWeight: FontWeight.w800,
                               fontSize: 20,
                             ),
@@ -101,10 +104,10 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
                       IconButton(
                         onPressed: widget.onClose,
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.surface,
+                          backgroundColor: context.pal.surface,
                           shape: const CircleBorder(),
                         ),
-                        icon: const Icon(Icons.close, color: AppColors.ink2),
+                        icon: Icon(Icons.close, color: context.pal.ink2),
                       ),
                     ],
                   ),
@@ -116,9 +119,9 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
                       borderRadius: BorderRadius.circular(16),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: AppColors.pageBg,
+                          color: context.pal.pageBg,
                           border:
-                              Border.all(color: AppColors.border, width: 1.5),
+                              Border.all(color: context.pal.border, width: 1.5),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: GestureDetector(
@@ -132,7 +135,8 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
                                 () => _strokes.last.add(details.localPosition));
                           },
                           child: CustomPaint(
-                            painter: _ScratchPainter(_strokes),
+                            painter:
+                                _ScratchPainter(_strokes, context.pal.text1),
                             size: Size.infinite,
                           ),
                         ),
@@ -184,12 +188,14 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
 class _ScratchPainter extends CustomPainter {
   final List<List<Offset>> strokes;
 
-  _ScratchPainter(this.strokes);
+  final Color ink;
+
+  _ScratchPainter(this.strokes, this.ink);
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = AppColors.ink1
+      ..color = ink
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;

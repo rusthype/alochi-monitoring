@@ -15,6 +15,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import '../../core/api/api_client.dart' show ApiException;
 import '../../core/offline/offline_errors.dart' show kClassWithoutTests;
 import '../../core/models/add_student.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import '../utils/form_input_formatters.dart';
 
@@ -263,7 +264,7 @@ class _AddStudentDialogState extends State<AddStudentDialog> {
     final l10n = AppLocalizations.of(context)!;
     final similar = _similar;
     return Dialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.pal.surface,
       insetPadding: const EdgeInsets.all(20),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
@@ -291,13 +292,13 @@ class _AddStudentDialogState extends State<AddStudentDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l10n.addStudentTitle,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.ink1)),
+                  color: context.pal.text1)),
           const SizedBox(height: 6),
           Text(l10n.addStudentSubtitle,
-              style: const TextStyle(fontSize: 14, color: AppColors.ink2)),
+              style: TextStyle(fontSize: 14, color: context.pal.ink2)),
           const SizedBox(height: 20),
           TextFormField(
             key: const Key('addStudentLastName'),
@@ -422,14 +423,14 @@ class _AddStudentDialogState extends State<AddStudentDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.addStudentSimilarTitle,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: AppColors.ink1)),
+                color: context.pal.text1)),
         const SizedBox(height: 6),
         if (candidates.isNotEmpty) ...[
           Text(l10n.addStudentSimilarBody,
-              style: const TextStyle(fontSize: 14, color: AppColors.ink2)),
+              style: TextStyle(fontSize: 14, color: context.pal.ink2)),
           const SizedBox(height: 16),
         ],
         for (final c in candidates) ...[
@@ -517,7 +518,7 @@ class _OtherClassWarning extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.warnMuted,
+        color: context.tint(AppColors.warnMuted, AppColors.amber),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -532,8 +533,7 @@ class _OtherClassWarning extends StatelessWidget {
               children: [
                 for (final l in lines)
                   Text(l,
-                      style:
-                          const TextStyle(color: AppColors.ink1, fontSize: 13)),
+                      style: TextStyle(color: context.pal.text1, fontSize: 13)),
               ],
             ),
           ),
@@ -558,7 +558,7 @@ class _CandidateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.pageBg,
+      color: context.isDark ? context.pal.fieldFill : context.pal.pageBg,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -568,7 +568,7 @@ class _CandidateTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.pal.border),
           ),
           child: Row(
             children: [
@@ -580,21 +580,21 @@ class _CandidateTile extends StatelessWidget {
                     Text(candidate.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink1)),
+                            color: context.pal.text1)),
                     if (subtitle.isNotEmpty)
                       Text(subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 13, color: AppColors.ink2)),
+                          style:
+                              TextStyle(fontSize: 13, color: context.pal.ink2)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded,
-                  size: 20, color: AppColors.ink3),
+              Icon(Icons.chevron_right_rounded,
+                  size: 20, color: context.pal.ink3),
             ],
           ),
         ),
@@ -612,7 +612,7 @@ class _ErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.errorMuted,
+        color: context.tint(AppColors.errorMuted, AppColors.error),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(

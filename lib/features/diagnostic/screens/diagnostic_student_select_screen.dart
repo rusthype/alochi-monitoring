@@ -20,6 +20,7 @@ import '../../../core/api/api_client.dart' show ApiException;
 import '../../../core/api/api_error_text.dart';
 import '../../../core/models/add_student.dart';
 import '../../../shared/widgets/add_student_dialog.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../core/offline/lan_client_session.dart' show isOfflineModeOpen;
 import '../../../core/offline/offline_session.dart';
@@ -665,7 +666,7 @@ class _DiagnosticStudentSelectScreenState
         autofocus: true,
         focusNode: _focusNode,
         child: Scaffold(
-          backgroundColor: AppColors.bg,
+          backgroundColor: context.pal.bg,
           body: SafeArea(
             child: Stack(
               children: [
@@ -686,11 +687,11 @@ class _DiagnosticStudentSelectScreenState
                                   const SizedBox(height: 12),
                                   Text(
                                     l10n.diagnosticWhoTakesTest,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 32,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: -0.5,
-                                      color: AppColors.ink1,
+                                      color: context.pal.text1,
                                     ),
                                   ),
                                   const SizedBox(height: 20),
@@ -762,7 +763,9 @@ class _DiagnosticStudentSelectScreenState
                                     Container(
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
-                                        color: AppColors.errorMuted,
+                                        color: context.tint(
+                                            AppColors.errorMuted,
+                                            AppColors.error),
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
                                             color: AppColors.error
@@ -774,9 +777,13 @@ class _DiagnosticStudentSelectScreenState
                                               color: AppColors.error, size: 20),
                                           const SizedBox(width: 12),
                                           Expanded(
-                                            child: Text(localizedApiError(l10n, _error!),
-                                                style: const TextStyle(
-                                                    color: AppColors.error,
+                                            child: Text(
+                                                localizedApiError(
+                                                    l10n, _error!),
+                                                style: TextStyle(
+                                                    color: context.isDark
+                                                        ? AppColors.dangerBorder
+                                                        : AppColors.error,
                                                     fontSize: 14,
                                                     fontWeight:
                                                         FontWeight.w500)),
@@ -794,9 +801,9 @@ class _DiagnosticStudentSelectScreenState
                                           vertical: 40),
                                       child: Text(
                                         l10n.diagnosticNoStudents,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontSize: 16,
-                                            color: AppColors.ink3),
+                                            color: context.pal.ink3),
                                       ),
                                     )
                                   else
@@ -980,9 +987,9 @@ class _TestTypeSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        decoration: BoxDecoration(
+          color: context.pal.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         child: Column(
@@ -995,17 +1002,17 @@ class _TestTypeSheet extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.pal.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
             Text(
               l10n.diagnosticChooseTestType,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.ink1,
+                color: context.pal.text1,
               ),
             ),
             const SizedBox(height: 12),
@@ -1037,7 +1044,7 @@ class _TestTypeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.pageBg,
+      color: context.isDark ? context.pal.muted : context.pal.pageBg,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -1051,15 +1058,15 @@ class _TestTypeOption extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.ink1,
+                    color: context.pal.text1,
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded,
-                  size: 20, color: AppColors.ink3),
+              Icon(Icons.chevron_right_rounded,
+                  size: 20, color: context.pal.ink3),
             ],
           ),
         ),

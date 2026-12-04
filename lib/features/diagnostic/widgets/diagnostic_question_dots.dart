@@ -6,6 +6,7 @@
 // DiagnosticTestRunnerScreen._isFixedVariantAttempt is true; never shown
 // for the CAT/adaptive flow.
 import 'package:flutter/material.dart';
+import '../../../shared/theme/app_palette.dart';
 import '../../../shared/theme/app_theme.dart';
 
 class DiagnosticQuestionDots extends StatefulWidget {
@@ -89,11 +90,12 @@ class _DiagnosticQuestionDotsState extends State<DiagnosticQuestionDots> {
             bg = AppColors.brand;
             fg = Colors.white;
           } else if (isAnswered) {
-            bg = AppColors.emeraldMuted;
-            fg = AppColors.emeraldInk;
+            bg = context.tint(AppColors.emeraldMuted, AppColors.emerald);
+            fg =
+                context.isDark ? AppColors.correctBorder : AppColors.emeraldInk;
           } else {
-            bg = AppColors.pageBg;
-            fg = AppColors.ink3;
+            bg = context.isDark ? context.pal.surface : context.pal.pageBg;
+            fg = context.isDark ? context.pal.ink2 : context.pal.ink3;
           }
           return InkWell(
             borderRadius: BorderRadius.circular(20),
@@ -119,7 +121,7 @@ class _DiagnosticQuestionDotsState extends State<DiagnosticQuestionDots> {
                         ? Border.all(color: Colors.amber, width: 2)
                         : (isCurrent || isAnswered
                             ? null
-                            : Border.all(color: AppColors.border)),
+                            : Border.all(color: context.pal.border)),
                     boxShadow: isCurrent
                         ? [
                             BoxShadow(

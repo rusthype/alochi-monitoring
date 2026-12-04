@@ -271,16 +271,18 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            // Buttons size to their label; the cap is proportional to the row
-            // (not a fixed px) so desktop shows full labels while a narrow
-            // window still leaves room for the scrollable chips (ellipsis
-            // only as a last resort).
-            child: LayoutBuilder(builder: (context, box) {
-              final btnMax = BoxConstraints(maxWidth: box.maxWidth * 0.45);
-              return Row(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
+            // One line when it fits; otherwise the actions drop under the
+            // chips (the offline hub caps this tab at 760px) rather than
+            // cutting the chips off.
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
@@ -295,59 +297,51 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                       ],
                     ),
                   ),
-                ),
-                if (hasPending) ...[
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: btnMax,
-                    child: TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: pal.link),
-                      onPressed: _sending ? null : _flushThenReload,
-                      icon: _sending
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.cloud_upload_rounded, size: 18),
-                      label: Text(
-                        l10n.diagnosticHistorySendAll,
-                        overflow: TextOverflow.ellipsis,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (hasPending)
+                        TextButton.icon(
+                          onPressed: _sending ? null : _flushThenReload,
+                          icon: _sending
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2))
+                              : const Icon(Icons.cloud_upload_rounded,
+                                  size: 18),
+                          label: Text(
+                            l10n.diagnosticHistorySendAll,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: (_exporting || filtered.isEmpty)
+                            ? null
+                            : _handleExportZip,
+                        icon: _exporting
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.folder_zip_outlined, size: 18),
+                        label: Text(
+                          _exporting
+                              ? l10n.diagnosticExportProgress(
+                                  _exportedCount, _exportTotal)
+                              : l10n.diagnosticExportZipButton,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ],
-                const SizedBox(width: 8),
-                ConstrainedBox(
-                  constraints: btnMax,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: pal.link,
-                      // The default dark outline is pure white.
-                      side: Theme.of(context).brightness == Brightness.dark
-                          ? BorderSide(color: pal.border)
-                          : null,
-                    ),
-                    onPressed: (_exporting || filtered.isEmpty)
-                        ? null
-                        : _handleExportZip,
-                    icon: _exporting
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.folder_zip_outlined, size: 18),
-                    label: Text(
-                      _exporting
-                          ? l10n.diagnosticExportProgress(
-                              _exportedCount, _exportTotal)
-                          : l10n.diagnosticExportZipButton,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            );
-            }),
+              ),
+            ),
           ),
           Expanded(
             child: _loading
@@ -362,8 +356,6 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                                 style: const TextStyle(
                                     color: AppColors.error, fontSize: 14)),
                             TextButton(
-                              style: TextButton.styleFrom(
-                                  foregroundColor: pal.link),
                               onPressed: () {
                                 setState(() => _loading = true);
                                 _load();
@@ -449,9 +441,7 @@ class _DiagnosticHistoryScreenState extends State<DiagnosticHistoryScreen> {
                 TextButton(
                   onPressed: _sending ? null : _flushThenReload,
                   style: TextButton.styleFrom(
-                      foregroundColor: AppPalette.of(context).link,
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 28)),
+                      padding: EdgeInsets.zero, minimumSize: const Size(0, 28)),
                   child: Text(l10n.diagnosticHistoryResendRow,
                       style: const TextStyle(fontSize: 11)),
                 ),
