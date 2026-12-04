@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../../shared/theme/app_palette.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Keeps both ends of [s] (path tail + head stay recognisable).
@@ -78,18 +79,18 @@ class _ExportDoneNoticeState extends State<ExportDoneNotice> {
     final canReveal =
         (Platform.isMacOS || Platform.isWindows || Platform.isLinux) &&
             File(widget.files.last).existsSync();
-    const mono = TextStyle(
+    final mono = TextStyle(
       fontFamily: 'Menlo',
-      fontFamilyFallback: ['Consolas', 'monospace'],
+      fontFamilyFallback: const ['Consolas', 'monospace'],
       fontSize: 12,
       height: 1.4,
-      color: AppColors.ink1,
-      fontFeatures: [FontFeature.tabularFigures()],
+      color: context.pal.text1,
+      fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.successMuted,
+        color: context.tint(AppColors.successMuted, color),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: color.withValues(alpha: .4)),
       ),
@@ -112,7 +113,7 @@ class _ExportDoneNoticeState extends State<ExportDoneNotice> {
           // Folder name and drive/root on separate lines, never truncated.
           SelectableText(p.basename(folder), style: mono),
           SelectableText(p.dirname(folder),
-              style: const TextStyle(color: AppColors.ink2, fontSize: 12)),
+              style: TextStyle(color: context.pal.ink2, fontSize: 12)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 4, children: [
             if (canReveal)

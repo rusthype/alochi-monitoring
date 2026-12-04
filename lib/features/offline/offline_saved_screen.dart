@@ -6,6 +6,7 @@
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 
 class OfflineSavedScreen extends StatelessWidget {
@@ -38,7 +39,7 @@ class OfflineSavedScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final failed = onRetry != null;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.pal.bg,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -59,21 +60,21 @@ class OfflineSavedScreen extends StatelessWidget {
                         ? (failureText ?? l10n.resultNotSavedError)
                         : l10n.usbSavedTitle,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.ink1)),
+                        color: context.pal.text1)),
                 const SizedBox(height: 8),
                 Text('$lastName $firstName'.trim(),
                     textAlign: TextAlign.center,
                     style:
-                        const TextStyle(fontSize: 16, color: AppColors.ink2)),
+                        TextStyle(fontSize: 16, color: context.pal.ink2)),
                 const SizedBox(height: 12),
                 if (!failed)
                   Text(l10n.usbSavedBody,
                       textAlign: TextAlign.center,
                       style:
-                          const TextStyle(color: AppColors.ink3, height: 1.4)),
+                          TextStyle(color: context.pal.ink3, height: 1.4)),
                 const SizedBox(height: 28),
                 FilledButton(
                   onPressed: failed ? onRetry : onNext,

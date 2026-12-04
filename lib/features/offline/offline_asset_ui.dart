@@ -12,6 +12,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../shared/theme/app_palette.dart';
 import '../../core/api/api_client.dart';
 import '../../core/offline/offline_asset_results.dart';
 import '../../shared/theme/app_theme.dart';
@@ -196,9 +197,9 @@ mixin OfflineAssetSaveState<T extends StatefulWidget> on State<T> {
     if (offlineSaved || offlineFailed) {
       return offlineSavedView(firstName, lastName);
     }
-    return const Scaffold(
-        backgroundColor: AppColors.bg,
-        body: Center(child: CircularProgressIndicator()));
+    return Scaffold(
+        backgroundColor: context.pal.bg,
+        body: const Center(child: CircularProgressIndicator()));
   }
 
   /// "Javoblaringiz saqlandi" (no score) or the honest failure with a retry.

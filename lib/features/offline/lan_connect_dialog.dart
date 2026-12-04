@@ -13,6 +13,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../shared/theme/app_palette.dart';
 import '../../core/db/lan_outbox_db.dart';
 import '../../core/local_server/lan_discovery.dart';
 import '../../core/offline/lan_client_session.dart';
@@ -175,13 +176,13 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.lanConfirmTitle,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.ink1)),
+                color: context.pal.text1)),
         const SizedBox(height: 12),
         Text(l10n.lanConfirmBody(s.hubName, s.fingerprint),
-            style: const TextStyle(color: AppColors.ink1, height: 1.5)),
+            style: TextStyle(color: context.pal.text1, height: 1.5)),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _busy ? null : _confirm,
@@ -203,7 +204,7 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
     final pending = _pending;
     if (pending != null) {
       return Dialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.pal.surface,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Padding(
@@ -214,7 +215,7 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
       );
     }
     return Dialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.pal.surface,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520, maxHeight: 640),
         child: Padding(
@@ -229,10 +230,10 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(l10n.lanConnectTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink1)),
+                            color: context.pal.text1)),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -241,21 +242,21 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
                 ]),
                 const SizedBox(height: 6),
                 Text(l10n.lanConnectIntro,
-                    style: const TextStyle(color: AppColors.ink2, height: 1.4)),
+                    style: TextStyle(color: context.pal.ink2, height: 1.4)),
                 if (active != null) ...[
                   const SizedBox(height: 12),
                   _statusCard(l10n, active),
                 ],
                 const SizedBox(height: 16),
                 Text(l10n.lanFoundHubs,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.ink1)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: context.pal.text1)),
                 const SizedBox(height: 6),
                 _hubList(l10n),
                 const SizedBox(height: 14),
                 if (_picked == null) ...[
                   Text(l10n.lanManualAddress,
-                      style: const TextStyle(color: AppColors.ink2)),
+                      style: TextStyle(color: context.pal.ink2)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _addressCtrl,
@@ -273,7 +274,7 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
                   const SizedBox(height: 14),
                 ],
                 Text(l10n.lanClassCode,
-                    style: const TextStyle(color: AppColors.ink2)),
+                    style: TextStyle(color: context.pal.ink2)),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _codeCtrl,
@@ -311,7 +312,7 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
                   const SizedBox(height: 14),
                   if (_outbox.pending > 0)
                     Text(l10n.lanUnsentResults(_outbox.pending),
-                        style: const TextStyle(color: AppColors.ink1)),
+                        style: TextStyle(color: context.pal.text1)),
                   if (_outbox.rejected > 0)
                     Text(l10n.lanRejectedResults(_outbox.rejected),
                         style: const TextStyle(color: AppColors.err)),
@@ -354,7 +355,7 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
                   style: TextStyle(color: color, height: 1.35)),
               if (s.pending.value > 0)
                 Text(l10n.lanUnsentResults(s.pending.value),
-                    style: const TextStyle(color: AppColors.ink1)),
+                    style: TextStyle(color: context.pal.text1)),
               if (s.hold.value != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
@@ -393,7 +394,7 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
             valueListenable: _listener.bindFailed,
             builder: (context, failed, _) => Text(
                 failed ? l10n.lanDiscoveryUnavailable : l10n.lanNoHubsFound,
-                style: const TextStyle(color: AppColors.ink3, height: 1.35)),
+                style: TextStyle(color: context.pal.ink3, height: 1.35)),
           );
         }
         return Column(children: [
@@ -401,8 +402,11 @@ class _LanConnectDialogState extends State<LanConnectDialog> {
             Card(
               margin: const EdgeInsets.only(bottom: 6),
               color: _picked?.address == h.address
-                  ? AppColors.brandLight
-                  : AppColors.surface,
+                  ? context.tint(AppColors.brandLight, AppColors.brand)
+                  // On dark the card must stand out from the dialog surface.
+                  : (context.isDark
+                      ? context.pal.fieldFill
+                      : context.pal.surface),
               child: ListTile(
                 dense: true,
                 leading: const Icon(Icons.computer_rounded),

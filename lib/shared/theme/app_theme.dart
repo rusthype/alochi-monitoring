@@ -82,6 +82,9 @@ class AppTheme {
         fontFamily: GoogleFonts.inter().fontFamily,
         colorScheme: const ColorScheme.dark(
           primary: AppColors.primary,
+          // ColorScheme.dark defaults to black here: unreadable on indigo
+          // FilledButtons.
+          onPrimary: Colors.white,
           secondary: AppColors.secondary,
           surface: AppColors.darkSurface,
           error: AppColors.error,

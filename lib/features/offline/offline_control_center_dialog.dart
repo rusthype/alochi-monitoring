@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../shared/theme/app_palette.dart';
 import '../../core/db/pack_results_db.dart';
 import '../../core/local_server/shelf_hub.dart';
 import '../../core/offline/lan_client_session.dart';
@@ -409,7 +410,7 @@ class _OfflineControlCenterDialogState
     return showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.pal.surface,
         title: Text(AppLocalizations.of(ctx)!.usbFlashPick),
         children: [
           for (final d in drives)
@@ -433,7 +434,7 @@ class _OfflineControlCenterDialogState
     final totalSaved = _summaries.fold<int>(0, (sum, s) => sum + s.total);
 
     return Dialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.pal.surface,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
         child: Padding(
@@ -452,10 +453,10 @@ class _OfflineControlCenterDialogState
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(l10n.usbCenterTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink1)),
+                            color: context.pal.text1)),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -478,7 +479,7 @@ class _OfflineControlCenterDialogState
                       children: [
                 const SizedBox(height: 6),
                 Text(l10n.usbCenterIntro,
-                    style: const TextStyle(color: AppColors.ink2, height: 1.4)),
+                    style: TextStyle(color: context.pal.ink2, height: 1.4)),
                 const SizedBox(height: 16),
                 if (!_configured) _notice(l10n.usbNotConfigured, error: true),
                 if (session != null) ...[
@@ -500,7 +501,7 @@ class _OfflineControlCenterDialogState
                   ),
                 ] else
                   Text(l10n.usbNoPackOpen,
-                      style: const TextStyle(color: AppColors.ink3)),
+                      style: TextStyle(color: context.pal.ink3)),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed:
@@ -536,7 +537,7 @@ class _OfflineControlCenterDialogState
                     const SizedBox(width: 10),
                     if (_busyLabel != null)
                       Text(_busyLabel!,
-                          style: const TextStyle(color: AppColors.ink2)),
+                          style: TextStyle(color: context.pal.ink2)),
                   ]),
                 ],
                 if (_done != null) ...[
@@ -550,17 +551,17 @@ class _OfflineControlCenterDialogState
                 ],
                 const SizedBox(height: 20),
                 Text(l10n.usbResultsHeader,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.ink1)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: context.pal.text1)),
                 const SizedBox(height: 6),
                 if (_summaries.isEmpty)
                   Text(l10n.usbNoResults,
-                      style: const TextStyle(color: AppColors.ink3))
+                      style: TextStyle(color: context.pal.ink3))
                 else ...[
                   Text(
                       '${l10n.usbSavedCount(totalSaved)}  ·  '
                       '${l10n.usbUnexportedCount(totalUnexported)}',
-                      style: const TextStyle(color: AppColors.ink2)),
+                      style: TextStyle(color: context.pal.ink2)),
                   const SizedBox(height: 8),
                   for (final s in _summaries) _packRow(l10n, s),
                 ],
@@ -582,7 +583,7 @@ class _OfflineControlCenterDialogState
     final hub = ShelfHub.current;
     final hubRunning = hub != null && hub.running && packOpen;
     return [
-      const Divider(height: 1, color: AppColors.border),
+      Divider(height: 1, color: context.pal.border),
       const SizedBox(height: 16),
       // Teacher PC: the hub.
       if (hubRunning && hub.port != null) ...[
@@ -597,7 +598,7 @@ class _OfflineControlCenterDialogState
       if (lan != null) ...[
         const SizedBox(height: 4),
         Text(l10n.lanDisconnectFirst,
-            style: const TextStyle(color: AppColors.ink3, fontSize: 12)),
+            style: TextStyle(color: context.pal.ink3, fontSize: 12)),
       ],
       const SizedBox(height: 8),
       // Student PC: join a teacher's hub.
@@ -620,7 +621,7 @@ class _OfflineControlCenterDialogState
       if (packOpen) ...[
         const SizedBox(height: 4),
         Text(l10n.lanClosePackFirst,
-            style: const TextStyle(color: AppColors.ink3, fontSize: 12)),
+            style: TextStyle(color: context.pal.ink3, fontSize: 12)),
       ],
     ];
   }
@@ -651,13 +652,13 @@ class _OfflineControlCenterDialogState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(color: AppColors.ink1)),
+              Text(title, style: TextStyle(color: context.pal.text1)),
               Text(meta,
-                  style: const TextStyle(color: AppColors.ink3, fontSize: 12)),
+                  style: TextStyle(color: context.pal.ink3, fontSize: 12)),
               Text(
                   '${l10n.usbSavedCount(s.total)}  ·  '
                   '${l10n.usbUnexportedCount(s.unexported)}',
-                  style: const TextStyle(color: AppColors.ink3, fontSize: 12)),
+                  style: TextStyle(color: context.pal.ink3, fontSize: 12)),
               ValueListenableBuilder(
                 valueListenable: AutoSaveStatus.all,
                 builder: (_, all, __) {
@@ -666,8 +667,8 @@ class _OfflineControlCenterDialogState
                     return Text(
                         l10n.autoSaveOk(DateFormat('HH:mm').format(e.lastOkAt!),
                             e.lastResultCount),
-                        style: const TextStyle(
-                            color: AppColors.ink3, fontSize: 12));
+                        style: TextStyle(
+                            color: context.pal.ink3, fontSize: 12));
                   }
                   // Only a failure recorded this session; no entry = unknown
                   // (e.g. after restart), so show nothing.
@@ -746,14 +747,14 @@ class _PinDialogState extends State<_PinDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.pal.surface,
       title:
-          Text(l10n.usbPinTitle, style: const TextStyle(color: AppColors.ink1)),
+          Text(l10n.usbPinTitle, style: TextStyle(color: context.pal.text1)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l10n.usbPinPrompt,
-              style: const TextStyle(color: AppColors.ink2)),
+              style: TextStyle(color: context.pal.ink2)),
           const SizedBox(height: 12),
           TextField(
             controller: _ctrl,
@@ -782,7 +783,7 @@ class _PinDialogState extends State<_PinDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child:
-              Text(l10n.cancel, style: const TextStyle(color: AppColors.ink3)),
+              Text(l10n.cancel, style: TextStyle(color: context.pal.ink3)),
         ),
         TextButton(
           onPressed: _submit,

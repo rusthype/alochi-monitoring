@@ -13,6 +13,7 @@ import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../shared/theme/app_palette.dart';
 import '../../core/local_server/hub_guard.dart';
 import '../../core/local_server/hub_state.dart';
 import '../../core/local_server/shelf_hub.dart';
@@ -161,19 +162,19 @@ class _TeacherLanMonitoringScreenState
     final l10n = AppLocalizations.of(context)!;
     final hub = _hub;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.pal.bg,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.pal.surface,
         elevation: 0,
         title: Text(l10n.lanHubTitle,
-            style: const TextStyle(
-                color: AppColors.ink1, fontWeight: FontWeight.w700)),
-        iconTheme: const IconThemeData(color: AppColors.ink1),
+            style: TextStyle(
+                color: context.pal.text1, fontWeight: FontWeight.w700)),
+        iconTheme: IconThemeData(color: context.pal.text1),
       ),
       body: hub == null
           ? Center(
               child: Text(l10n.lanHubNeedPack,
-                  style: const TextStyle(color: AppColors.ink2)))
+                  style: TextStyle(color: context.pal.ink2)))
           : ListenableBuilder(
               listenable: hub,
               builder: (context, _) => _body(context, l10n, hub),
@@ -230,9 +231,9 @@ class _TeacherLanMonitoringScreenState
   Widget _card({required Widget child, EdgeInsets? padding}) => Container(
         padding: padding ?? const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.pal.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.pal.border),
         ),
         child: child,
       );
@@ -249,13 +250,13 @@ class _TeacherLanMonitoringScreenState
               width: 10,
               height: 10,
               decoration: BoxDecoration(
-                  color: running ? AppColors.ok : AppColors.ink3,
+                  color: running ? AppColors.ok : context.pal.ink3,
                   shape: BoxShape.circle),
             ),
             const SizedBox(width: 8),
             Text(running ? l10n.lanHubRunning : l10n.lanHubStopped,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w700, color: AppColors.ink1)),
+                style: TextStyle(
+                    fontWeight: FontWeight.w700, color: context.pal.text1)),
             const Spacer(),
             if (_starting)
               const SizedBox(
@@ -289,8 +290,8 @@ class _TeacherLanMonitoringScreenState
           ],
           const SizedBox(height: 10),
           Text(l10n.lanHubFirewall,
-              style: const TextStyle(
-                  color: AppColors.ink2, fontSize: 12, height: 1.35)),
+              style: TextStyle(
+                  color: context.pal.ink2, fontSize: 12, height: 1.35)),
         ],
       ),
     );
@@ -302,17 +303,17 @@ class _TeacherLanMonitoringScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.lanClassCode,
-            style: const TextStyle(color: AppColors.ink2, fontSize: 12)),
+            style: TextStyle(color: context.pal.ink2, fontSize: 12)),
         const SizedBox(height: 4),
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
           SelectableText(
             '${code.substring(0, 3)} ${code.substring(3)}',
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 34,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 5,
-                color: AppColors.ink1,
-                fontFeatures: [FontFeature.tabularFigures()]),
+                color: context.pal.text1,
+                fontFeatures: const [FontFeature.tabularFigures()]),
           ),
           const SizedBox(width: 8),
           IconButton(
@@ -343,7 +344,7 @@ class _TeacherLanMonitoringScreenState
           ),
         ]),
         Text('${l10n.lanClassCodeHint} ${l10n.lanRefreshCodeNote}',
-            style: const TextStyle(color: AppColors.ink2, fontSize: 12)),
+            style: TextStyle(color: context.pal.ink2, fontSize: 12)),
         if (state.joinsLocked)
           Text(l10n.lanJoinsLockedNote,
               style: const TextStyle(color: AppColors.secondary, fontSize: 12)),
@@ -371,7 +372,7 @@ class _TeacherLanMonitoringScreenState
             : (room * 0.45).clamp(120.0, 240.0),
       ),
       decoration: BoxDecoration(
-        color: AppColors.warnMuted,
+        color: context.tint(AppColors.warnMuted, AppColors.amber),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.secondary),
       ),
@@ -382,8 +383,8 @@ class _TeacherLanMonitoringScreenState
             Row(children: [
               Expanded(
                 child: Text(l10n.lanSeatConflictTitle,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w800, color: AppColors.ink1)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w800, color: context.pal.text1)),
               ),
               // In the header, not under the list: it must stay reachable
               // however long the (scrolling) list gets.
@@ -399,14 +400,14 @@ class _TeacherLanMonitoringScreenState
             for (final c in shown) ...[
               const SizedBox(height: 8),
               Text(l10n.lanSeatConflictBody(c.studentName),
-                  style: const TextStyle(
-                      color: AppColors.ink1,
+                  style: TextStyle(
+                      color: context.pal.text1,
                       fontWeight: FontWeight.w700,
                       height: 1.35)),
               Text(_partyLine(l10n, c.holder, holder: true),
-                  style: const TextStyle(color: AppColors.ink1, height: 1.35)),
+                  style: TextStyle(color: context.pal.text1, height: 1.35)),
               Text(_partyLine(l10n, c.claimant, holder: false),
-                  style: const TextStyle(color: AppColors.ink1, height: 1.35)),
+                  style: TextStyle(color: context.pal.text1, height: 1.35)),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 6, children: [
                 FilledButton(
@@ -458,8 +459,8 @@ class _TeacherLanMonitoringScreenState
       children: [
         for (final ip in _addresses)
           SelectableText(l10n.lanHubAddress('$ip:$port'),
-              style: const TextStyle(
-                  fontWeight: FontWeight.w600, color: AppColors.ink1)),
+              style: TextStyle(
+                  fontWeight: FontWeight.w600, color: context.pal.text1)),
         if (hub.portWasFallback && port != null) ...[
           const SizedBox(height: 4),
           Text(l10n.lanHubPortFallback(port),
@@ -470,13 +471,13 @@ class _TeacherLanMonitoringScreenState
         Text(
             l10n.lanPackFingerprint(packFingerprint(
                 OfflinePackSession.current?.pack.packUuid ?? '')),
-            style: const TextStyle(
-                fontWeight: FontWeight.w700, color: AppColors.ink1)),
+            style: TextStyle(
+                fontWeight: FontWeight.w700, color: context.pal.text1)),
         const SizedBox(height: 8),
         Text(l10n.lanClients(state.clientCount, HubLimits.maxClients),
-            style: const TextStyle(color: AppColors.ink1)),
+            style: TextStyle(color: context.pal.text1)),
         Text(l10n.lanResultsReceived(state.resultsAccepted),
-            style: const TextStyle(color: AppColors.ink1)),
+            style: TextStyle(color: context.pal.text1)),
         // Results the hub turns away stay on the students' PCs; the teacher
         // must see that this is happening (F-2).
         if (state.refusedResults > 0)
@@ -503,14 +504,14 @@ class _TeacherLanMonitoringScreenState
       return _card(
           child: Center(
               child: Text(l10n.lanNoClients,
-                  style: const TextStyle(color: AppColors.ink3))));
+                  style: TextStyle(color: context.pal.ink3))));
     }
     return _card(
       padding: EdgeInsets.zero,
       child: ListView.separated(
         itemCount: views.length,
         separatorBuilder: (_, __) =>
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.pal.border),
         itemBuilder: (context, i) => _clientRow(l10n, views[i]),
       ),
     );
@@ -531,13 +532,13 @@ class _TeacherLanMonitoringScreenState
       case ClientStatus.testing:
         return (l10n.lanStatusTesting, AppColors.ok);
       case ClientStatus.waiting:
-        return (l10n.lanStatusWaiting, AppColors.ink2);
+        return (l10n.lanStatusWaiting, context.pal.ink2);
       case ClientStatus.locked:
         return (l10n.lanStatusLocked, AppColors.secondary);
       case ClientStatus.noContact:
         return (l10n.lanStatusNoContact, AppColors.err);
       case ClientStatus.inactive:
-        return (l10n.lanStatusInactive, AppColors.ink3);
+        return (l10n.lanStatusInactive, context.pal.ink3);
     }
   }
 
@@ -557,7 +558,9 @@ class _TeacherLanMonitoringScreenState
     return InkWell(
       onTap: () => _select(isSel ? null : v.id),
       child: Container(
-        color: isSel ? AppColors.brandLight : null,
+        color: isSel
+            ? context.tint(AppColors.brandLight, AppColors.brand)
+            : null,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(children: [
           Expanded(
@@ -567,14 +570,14 @@ class _TeacherLanMonitoringScreenState
                 Text(_displayName(l10n, v),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.ink1)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: context.pal.text1)),
                 const SizedBox(height: 2),
                 Text(details.join('  ·  '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style:
-                        const TextStyle(color: AppColors.ink2, fontSize: 12)),
+                        TextStyle(color: context.pal.ink2, fontSize: 12)),
               ],
             ),
           ),
@@ -602,7 +605,7 @@ class _TeacherLanMonitoringScreenState
       return _card(
           child: Center(
               child: Text(l10n.lanSelectClient,
-                  style: const TextStyle(color: AppColors.ink3))));
+                  style: TextStyle(color: context.pal.ink3))));
     }
     final frame = state.frameOf(v.id);
     final canControl = v.inTest;
@@ -613,22 +616,22 @@ class _TeacherLanMonitoringScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(_displayName(l10n, v),
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.ink1)),
+                    color: context.pal.text1)),
             if (v.className.isNotEmpty || v.deviceName.isNotEmpty)
               Text(
                   [v.className, v.deviceName]
                       .where((e) => e.isNotEmpty)
                       .join('  ·  '),
-                  style: const TextStyle(color: AppColors.ink2, fontSize: 12)),
+                  style: TextStyle(color: context.pal.ink2, fontSize: 12)),
             const SizedBox(height: 10),
             AspectRatio(
               aspectRatio: 16 / 9,
               child: Container(
                 decoration: BoxDecoration(
-                  color: AppColors.muted,
+                  color: context.isDark ? context.pal.muted : AppColors.muted,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -638,7 +641,7 @@ class _TeacherLanMonitoringScreenState
                         padding: const EdgeInsets.all(12),
                         child: Text(l10n.lanNoFrame,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppColors.ink3)),
+                            style: TextStyle(color: context.pal.ink3)),
                       ))
                     : Image.memory(frame,
                         key: ValueKey(v.frameVersion),
@@ -649,7 +652,7 @@ class _TeacherLanMonitoringScreenState
                         errorBuilder: (_, __, ___) => Center(
                             child: Text(l10n.lanNoFrame,
                                 style:
-                                    const TextStyle(color: AppColors.ink3)))),
+                                    TextStyle(color: context.pal.ink3)))),
               ),
             ),
             if (v.monitorCount > 1) ...[
@@ -703,7 +706,7 @@ class _TeacherLanMonitoringScreenState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.pal.surface,
         content: Text(l10n.lanEndTestConfirm(_displayName(l10n, v))),
         actions: [
           TextButton(
