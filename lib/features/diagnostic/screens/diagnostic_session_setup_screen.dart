@@ -371,7 +371,8 @@ class _DiagnosticSessionSetupScreenState
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                     letterSpacing: 0,
-                    color: context.pal.stone.withValues(alpha: 0.4),
+                    color: context.pal.stone
+                        .withValues(alpha: context.isDark ? 0.75 : 0.4),
                   ),
                   prefixIcon: Icon(
                     Icons.lock_outline_rounded,

@@ -267,7 +267,10 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
         border: Border.all(color: Colors.black.withValues(alpha: 0.03)),
       ),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        // With a PIN the card ends in the 44px "other school" button, which
+        // brings its own space; more padding pushed the card under the
+        // bottom pill at 1280x720.
+        padding: EdgeInsets.fromLTRB(20, 20, 20, hasPin ? 6 : 20),
         decoration: BoxDecoration(
           color: pal.surface,
           borderRadius: BorderRadius.circular(24),
@@ -390,7 +393,7 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       letterSpacing: 0,
-                      color: pal.stone.withValues(alpha: 0.4),
+                      color: pal.stone.withValues(alpha: isDark ? 0.75 : 0.4),
                     ),
                     prefixIcon: Icon(
                       Icons.lock_outline_rounded,
@@ -426,43 +429,33 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                   onSubmitted: (_) => _confirm(),
                 ),
               ),
-              if (_err != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.error_outline_rounded,
-                          color: AppColors.err, size: 14),
-                      const SizedBox(width: 4),
-                      Text(
-                        _err!,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 12,
-                          color: AppColors.err,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Row(
                       children: [
-                        Icon(Icons.info_rounded,
-                            color: AppColors.accent.withValues(alpha: 0.7),
+                        // A wrong PIN replaces the hint, so the card keeps its
+                        // height and stays clear of the bottom pill.
+                        Icon(
+                            _err != null
+                                ? Icons.error_outline_rounded
+                                : Icons.info_rounded,
+                            color: _err != null
+                                ? AppColors.err
+                                : AppColors.accent.withValues(alpha: 0.7),
                             size: 16),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            AppLocalizations.of(context)!.enterTeacherCode,
+                            _err ??
+                                AppLocalizations.of(context)!.enterTeacherCode,
                             style: TextStyle(
-                              fontWeight: FontWeight.w500,
+                              fontWeight: _err != null
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
                               fontSize: 12,
-                              color: pal.stone,
+                              color: _err != null ? AppColors.err : pal.stone,
                             ),
                           ),
                         ),
