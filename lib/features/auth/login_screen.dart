@@ -842,10 +842,17 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(21),
-            child: Image.asset('assets/logo.png', fit: BoxFit.cover),
-          ),
+          // Dark: the white logo art fills a rounded tile; light keeps the
+          // inset logo.
+          child: context.isDark
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(21),
+                  child: Image.asset('assets/logo.png', fit: BoxFit.cover),
+                )
+              : Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Image.asset('assets/logo.png', fit: BoxFit.contain),
+                ),
         ),
       ],
     );

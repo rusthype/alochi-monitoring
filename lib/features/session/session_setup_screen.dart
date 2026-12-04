@@ -409,15 +409,15 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
                       ),
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
-                    // The theme's InputDecorationTheme is filled (dark box in
-                    // dark mode); the wrapping Container already paints the
-                    // field, so switch the fill and every border off.
-                    filled: false,
+                    // Dark theme inputs are filled (a dark box in the card); the
+                    // wrapping Container already paints the field. Light keeps
+                    // the theme's focus ring.
+                    filled: isDark ? false : null,
                     border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
+                    enabledBorder: isDark ? InputBorder.none : null,
+                    focusedBorder: isDark ? InputBorder.none : null,
+                    errorBorder: isDark ? InputBorder.none : null,
+                    disabledBorder: isDark ? InputBorder.none : null,
                     contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   inputFormatters: [
