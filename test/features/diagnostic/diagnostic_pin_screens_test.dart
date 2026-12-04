@@ -120,6 +120,9 @@ void main() {
     testWidgets('server 403 shows the wrong-PIN text', (t) async {
       await submit(t, () => http.Response('{"detail":"x"}', 403));
       expect(find.text(ru.incorrectPin), findsOneWidget);
+      // The error takes the help text's place: the card must not grow under
+      // the bottom pill.
+      expect(find.text(ru.diagnosticPinHelpText), findsNothing);
       expect(find.text('CLASSES'), findsNothing);
     });
 

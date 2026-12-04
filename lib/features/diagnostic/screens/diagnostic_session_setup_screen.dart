@@ -402,44 +402,42 @@ class _DiagnosticSessionSetupScreenState
                 onSubmitted: (_) => _confirm(),
               ),
             ),
-            if (_err != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.error_outline_rounded,
-                        color: AppColors.err, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      _err!,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                        color: AppColors.err,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.info_rounded,
-                        color: AppColors.accent.withValues(alpha: 0.7),
-                        size: 16),
-                    const SizedBox(width: 6),
-                    Text(
-                      AppLocalizations.of(context)!.diagnosticPinHelpText,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12,
-                        color: context.pal.stone,
+                // An error replaces the help text, so the card keeps its
+                // height and stays clear of the bottom pill.
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                          _err != null
+                              ? Icons.error_outline_rounded
+                              : Icons.info_rounded,
+                          color: _err != null
+                              ? AppColors.err
+                              : AppColors.accent.withValues(alpha: 0.7),
+                          size: 16),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          _err ??
+                              AppLocalizations.of(context)!
+                                  .diagnosticPinHelpText,
+                          style: TextStyle(
+                            fontWeight: _err != null
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            fontSize: 12,
+                            color: _err != null
+                                ? AppColors.err
+                                : context.pal.stone,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 Semantics(
                   button: true,
