@@ -1001,48 +1001,55 @@ class _ResultCard extends StatelessWidget {
                       style: AppTextStyles.caption
                           .copyWith(color: _gradeColor(score), fontWeight: FontWeight.w700)),
                 ),
-              const Spacer(),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: loadingBreakdown ? null : onViewBreakdown,
-                    icon: loadingBreakdown
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.visibility_outlined, size: 16),
-                    label: Text(l10n.viewBreakdownButton,
-                        style: AppTextStyles.labelMedium.copyWith(color: pal.ink1)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: pal.ink1,
-                      side: BorderSide(color: pal.border),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+              // Expanded, so the buttons wrap onto a second line instead of
+              // running off the card (ru labels, longer grade chips).
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: loadingBreakdown ? null : onViewBreakdown,
+                        icon: loadingBreakdown
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.visibility_outlined, size: 16),
+                        label: Text(l10n.viewBreakdownButton,
+                            style: AppTextStyles.labelMedium.copyWith(color: pal.ink1)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: pal.ink1,
+                          side: BorderSide(color: pal.border),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: generatingPdf ? null : onDownloadPdf,
+                        icon: generatingPdf
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.file_download_outlined, size: 16),
+                        label: Text(l10n.downloadPdfButton,
+                            style: AppTextStyles.labelMedium.copyWith(color: pal.ink1)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: pal.ink1,
+                          side: BorderSide(color: pal.border),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ],
                   ),
-                  OutlinedButton.icon(
-                    onPressed: generatingPdf ? null : onDownloadPdf,
-                    icon: generatingPdf
-                        ? const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.file_download_outlined, size: 16),
-                    label: Text(l10n.downloadPdfButton,
-                        style: AppTextStyles.labelMedium.copyWith(color: pal.ink1)),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: pal.ink1,
-                      side: BorderSide(color: pal.border),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
