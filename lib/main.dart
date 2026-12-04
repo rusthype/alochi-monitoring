@@ -372,12 +372,16 @@ Widget buildErrorPlaceholder(FlutterErrorDetails details, {bool? debug}) {
       ),
     );
   }
-  return const ColoredBox(
-    color: AppColors.bg,
-    child: Center(
-      child: Icon(Icons.hourglass_empty_rounded, color: AppColors.ink3, size: 36),
-    ),
-  );
+  return Builder(builder: (context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ColoredBox(
+      color: dark ? AppColors.darkBg : AppColors.bg,
+      child: const Center(
+        child: Icon(Icons.hourglass_empty_rounded,
+            color: AppColors.ink3, size: 36),
+      ),
+    );
+  });
 }
 
 /// True while a student test is on screen: the command palette (jump to any

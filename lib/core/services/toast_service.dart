@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
 
 class ToastService {
@@ -27,7 +28,7 @@ class ToastService {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.pal.surface,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: color, width: 1.5),
               boxShadow: [
@@ -43,7 +44,11 @@ class ToastService {
               children: [
                 Icon(icon, color: color),
                 const SizedBox(width: 12),
-                Text(message, style: AppTextStyles.bodyMedium),
+                Text(message,
+                    style: context.isDark
+                        ? AppTextStyles.bodyMedium
+                            .copyWith(color: context.pal.text1)
+                        : AppTextStyles.bodyMedium),
               ],
             ),
           ),

@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import '../theme/student_palette.dart';
 import 'hover_region.dart';
@@ -179,7 +180,7 @@ class StudentSidebar extends StatelessWidget {
           : HoverRegion(
               builder: (context, isHovered) => Material(
                 color: active
-                    ? AppColors.brandLight
+                    ? context.tint(AppColors.brandLight, AppColors.brand)
                     : (isHovered ? pal.hoverBg : Colors.transparent),
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(

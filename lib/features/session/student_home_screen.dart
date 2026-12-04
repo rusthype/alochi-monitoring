@@ -408,7 +408,8 @@ class _WeekProgressSection extends StatelessWidget {
 /// Deadline urgency label/color for an urgent-test card, computed
 /// client-side from `available_until` (the only timing field
 /// HomeSummaryView's trimmed urgent_tests shape carries).
-(String, Color) _urgentDeadlineVisual(AppLocalizations l10n, DateTime deadline) {
+(String, Color) _urgentDeadlineVisual(
+    AppLocalizations l10n, DateTime deadline, Color calm) {
   final diff = deadline.difference(DateTime.now());
   if (diff.inHours < 3) {
     final hours = diff.inHours < 1 ? 1 : diff.inHours;
@@ -418,7 +419,7 @@ class _WeekProgressSection extends StatelessWidget {
     return (l10n.homeDeadlineHours(diff.inHours), AppColors.amberDark);
   }
   if (diff.inHours < 48) return (l10n.homeDeadlineTomorrow, AppColors.amberDark);
-  return (l10n.homeDeadlineDaysLeft(diff.inDays), AppColors.ink2);
+  return (l10n.homeDeadlineDaysLeft(diff.inDays), calm);
 }
 
 class _UrgentTestsSection extends StatelessWidget {
@@ -474,7 +475,9 @@ class _UrgentTestCard extends StatelessWidget {
     final pal = StudentPalette(Theme.of(context).brightness == Brightness.dark);
     final title = test['title']?.toString() ?? '';
     final deadline = DateTime.tryParse(test['available_until']?.toString() ?? '');
-    final visual = deadline != null ? _urgentDeadlineVisual(l10n, deadline.toLocal()) : null;
+    final visual = deadline != null
+        ? _urgentDeadlineVisual(l10n, deadline.toLocal(), pal.ink2)
+        : null;
 
     return Material(
       color: Colors.transparent,

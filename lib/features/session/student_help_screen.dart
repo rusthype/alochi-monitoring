@@ -431,17 +431,24 @@ class _StudentHelpScreenState extends ConsumerState<StudentHelpScreen> {
         const SizedBox(height: 20),
         _card(
           pal: pal,
-          color: AppColors.secondaryMuted,
+          color: pal.isDark
+              ? AppColors.secondary.withValues(alpha: .16)
+              : AppColors.secondaryMuted,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l10n.helpNoAnswerTitle,
                   style: AppTextStyles.titleMedium.copyWith(
-                      fontWeight: FontWeight.w700, color: AppColors.amberInk)),
+                      fontWeight: FontWeight.w700,
+                      color: pal.isDark
+                          ? AppColors.amberBorder
+                          : AppColors.amberInk)),
               const SizedBox(height: 8),
               Text(l10n.helpNoAnswerDesc,
-                  style: AppTextStyles.bodyMedium
-                      .copyWith(color: AppColors.amberInk)),
+                  style: AppTextStyles.bodyMedium.copyWith(
+                      color: pal.isDark
+                          ? AppColors.amberBorder
+                          : AppColors.amberInk)),
             ],
           ),
         ),
@@ -493,8 +500,11 @@ class _StudentHelpScreenState extends ConsumerState<StudentHelpScreen> {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: const BoxDecoration(
-                        color: AppColors.secondaryMuted, shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: pal.isDark
+                            ? AppColors.secondary.withValues(alpha: .2)
+                            : AppColors.secondaryMuted,
+                        shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: const Icon(Icons.support_agent_rounded,
                         color: AppColors.brand, size: 18),

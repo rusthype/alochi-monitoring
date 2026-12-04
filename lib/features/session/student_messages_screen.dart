@@ -96,6 +96,12 @@ class _TypeStyle {
   final Color bg;
   final String Function(AppLocalizations) tagLabel;
   const _TypeStyle(this.icon, this.fg, this.bg, this.tagLabel);
+
+  /// Dark: a wash of [fg] instead of the pastel, with a lighter ink on it.
+  Color bgOn(StudentPalette pal) =>
+      pal.isDark ? fg.withValues(alpha: .2) : bg;
+  Color fgOn(StudentPalette pal) =>
+      pal.isDark ? Color.lerp(fg, Colors.white, .35)! : fg;
 }
 
 _TypeStyle _styleFor(String type) {
@@ -444,12 +450,18 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pal = StudentPalette(Theme.of(context).brightness == Brightness.dark);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.secondaryMuted,
+        color: pal.isDark
+            ? AppColors.secondary.withValues(alpha: .12)
+            : AppColors.secondaryMuted,
         borderRadius: AppRadii.roundedXl,
-        border: Border.all(color: AppColors.amberBorder),
+        border: Border.all(
+            color: pal.isDark
+                ? AppColors.secondary.withValues(alpha: .35)
+                : AppColors.amberBorder),
       ),
       child: Wrap(
         spacing: 20,
@@ -478,12 +490,12 @@ class _Banner extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(l10n.messagesBannerTitle,
-                        style: AppTextStyles.titleMedium
-                            .copyWith(fontWeight: FontWeight.w800)),
+                        style: AppTextStyles.titleMedium.copyWith(
+                            fontWeight: FontWeight.w800, color: pal.ink1)),
                     const SizedBox(height: 4),
                     Text(l10n.messagesBannerSubtitle,
                         style: AppTextStyles.bodyMedium
-                            .copyWith(color: AppColors.ink2)),
+                            .copyWith(color: pal.ink2)),
                   ],
                 ),
               ),
@@ -590,7 +602,6 @@ class _FilterBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: pal.border),
           ),
-          alignment: Alignment.center,
           child: DropdownButtonHideUnderline(
             child: DropdownButton<_Sort>(
               value: sort,
@@ -619,7 +630,11 @@ class _FilterBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: active ? AppColors.secondaryMuted : pal.surface,
+          color: !active
+              ? pal.surface
+              : pal.isDark
+                  ? AppColors.secondary.withValues(alpha: .16)
+                  : AppColors.secondaryMuted,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: active ? AppColors.secondary : pal.border),
         ),
@@ -687,9 +702,9 @@ class _MessageList extends StatelessWidget {
                         Container(
                           width: 36,
                           height: 36,
-                          decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: style.bgOn(pal), shape: BoxShape.circle),
                           alignment: Alignment.center,
-                          child: Icon(style.icon, color: style.fg, size: 18),
+                          child: Icon(style.icon, color: style.fgOn(pal), size: 18),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -730,10 +745,10 @@ class _MessageList extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                    color: style.bg, borderRadius: AppRadii.roundedFull),
+                                    color: style.bgOn(pal), borderRadius: AppRadii.roundedFull),
                                 child: Text(style.tagLabel(l10n),
                                     style: AppTextStyles.caption
-                                        .copyWith(color: style.fg, fontWeight: FontWeight.w700)),
+                                        .copyWith(color: style.fgOn(pal), fontWeight: FontWeight.w700)),
                               ),
                             ],
                           ),
@@ -798,9 +813,9 @@ class _DetailPane extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: style.bgOn(pal), shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: Icon(style.icon, color: style.fg, size: 22),
+                  child: Icon(style.icon, color: style.fgOn(pal), size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -829,10 +844,10 @@ class _DetailPane extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration:
-                      BoxDecoration(color: style.bg, borderRadius: AppRadii.roundedFull),
+                      BoxDecoration(color: style.bgOn(pal), borderRadius: AppRadii.roundedFull),
                   child: Text(style.tagLabel(l10n),
                       style: AppTextStyles.caption
-                          .copyWith(color: style.fg, fontWeight: FontWeight.w700)),
+                          .copyWith(color: style.fgOn(pal), fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
@@ -842,8 +857,10 @@ class _DetailPane extends StatelessWidget {
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: const BoxDecoration(
-                  color: AppColors.successMuted,
+                decoration: BoxDecoration(
+                  color: pal.isDark
+                      ? AppColors.success.withValues(alpha: .16)
+                      : AppColors.successMuted,
                   borderRadius: AppRadii.roundedMd,
                 ),
                 child: Row(

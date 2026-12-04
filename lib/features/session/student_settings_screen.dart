@@ -239,7 +239,9 @@ class _SegmentButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
             color: selected
-                ? AppColors.brandLight
+                ? (pal.isDark
+                    ? AppColors.brand.withValues(alpha: .16)
+                    : AppColors.brandLight)
                 : (isHovered ? pal.hoverBg : Colors.transparent),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
@@ -383,9 +385,6 @@ class _AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final letter = session.studentName.trim().isNotEmpty
-        ? session.studentName.trim()[0].toUpperCase()
-        : '?';
 
     return _Card(title: l10n.accountSectionTitle, pal: pal, children: [
       Row(
@@ -397,9 +396,8 @@ class _AccountCard extends StatelessWidget {
             decoration:
                 const BoxDecoration(color: AppColors.brand, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: Text(letter,
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+            child: const Icon(Icons.person_rounded,
+                    color: Colors.white, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -733,9 +731,16 @@ class _SecurityRow extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: iconBg, borderRadius: AppRadii.roundedMd),
+            // Dark: a wash of the icon's own colour instead of the pastel.
+            decoration: BoxDecoration(
+                color: pal.isDark ? iconColor.withValues(alpha: .2) : iconBg,
+                borderRadius: AppRadii.roundedMd),
             alignment: Alignment.center,
-            child: Icon(icon, size: 18, color: iconColor),
+            child: Icon(icon,
+                size: 18,
+                color: pal.isDark
+                    ? Color.lerp(iconColor, Colors.white, .35)
+                    : iconColor),
           ),
           const SizedBox(width: 12),
           Expanded(

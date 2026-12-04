@@ -518,8 +518,10 @@ class _BadgeTile extends StatelessWidget {
           if (badge.unlocked)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: const BoxDecoration(
-                color: AppColors.successMuted,
+              decoration: BoxDecoration(
+                color: pal.isDark
+                    ? AppColors.success.withValues(alpha: .2)
+                    : AppColors.successMuted,
                 borderRadius: AppRadii.roundedFull,
               ),
               child: Text(badge.unlockedValueLabel!,
@@ -603,8 +605,10 @@ class _ProgressPanel extends StatelessWidget {
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                color: AppColors.warnMuted,
+              decoration: BoxDecoration(
+                color: pal.isDark
+                    ? AppColors.amber.withValues(alpha: .16)
+                    : AppColors.warnMuted,
                 borderRadius: AppRadii.roundedMd,
               ),
               child: Row(
@@ -616,8 +620,10 @@ class _ProgressPanel extends StatelessWidget {
                     child: Text(
                         l10n.progressClosestBadge(locked.first.title,
                             (locked.first.progress * 100).round()),
-                        style: AppTextStyles.caption
-                            .copyWith(color: AppColors.amberInk)),
+                        style: AppTextStyles.caption.copyWith(
+                            color: pal.isDark
+                                ? AppColors.amberBorder
+                                : AppColors.amberInk)),
                   ),
                 ],
               ),
