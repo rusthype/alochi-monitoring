@@ -965,7 +965,7 @@
       }
     }
   },
-  "messagesBannerTitle": "Muhim yangiliklardan xabardor bo'ling! 👋",
+  "messagesBannerTitle": "Muhim yangiliklardan xabardor bo'ling!",
   "messagesBannerSubtitle": "Bu yerda o'qituvchilardan xabarlar, testlar haqida bildirishnomalar va tizim ogohlantirishlarini topasiz.",
   "messagesKpiUnreadLabel": "O'qilmagan",
   "messagesKpiNewTestsLabel": "Yangi testlar",

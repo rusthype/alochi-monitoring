@@ -918,7 +918,7 @@
       }
     }
   },
-  "messagesBannerTitle": "Будьте в курсе важного! 👋",
+  "messagesBannerTitle": "Будьте в курсе важного!",
   "messagesBannerSubtitle": "Здесь вы найдете сообщения от учителей, уведомления о тестах и системные оповещения.",
   "messagesKpiUnreadLabel": "Непрочитанные",
   "messagesKpiNewTestsLabel": "Новые тесты",

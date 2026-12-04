@@ -3992,7 +3992,7 @@ abstract class AppLocalizations {
   /// No description provided for @messagesBannerTitle.
   ///
   /// In uz, this message translates to:
-  /// **'Muhim yangiliklardan xabardor bo\'ling! 👋'**
+  /// **'Muhim yangiliklardan xabardor bo\'ling!'**
   String get messagesBannerTitle;
 
   /// No description provided for @messagesBannerSubtitle.

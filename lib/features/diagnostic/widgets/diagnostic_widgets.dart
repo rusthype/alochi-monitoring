@@ -184,7 +184,7 @@ class DiagnosticPillButton extends StatelessWidget {
 /// tabiatan oldindan yuklab bo'lmaydi, alohida belgi bilan ko'rsatiladi).
 enum StudentPrefetchStatus { loading, ready, error }
 
-/// 2-column avatar-initial card, copied from student_entry_screen's
+/// 2-column avatar card, copied from student_entry_screen's
 /// private `_StudentCard` (context-menu/copy-name affordance dropped —
 /// not part of this kiosk flow's scope).
 class DiagnosticStudentCard extends StatelessWidget {
@@ -225,7 +225,6 @@ class DiagnosticStudentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -261,13 +260,10 @@ class DiagnosticStudentCard extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : context.pal.ink2,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Icon(
+                  Icons.person_rounded,
+                  color: isSelected ? Colors.white : context.pal.ink2,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 12),

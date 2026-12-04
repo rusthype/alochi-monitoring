@@ -496,9 +496,6 @@ class _StudentProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final pal = StudentPalette(Theme.of(context).brightness == Brightness.dark);
-    final letter = session.studentName.trim().isNotEmpty
-        ? session.studentName.trim()[0].toUpperCase()
-        : '?';
     final schoolName = (profile != null && profile!.schoolName.isNotEmpty)
         ? profile!.schoolName
         : session.schoolCode;
@@ -531,11 +528,8 @@ class _StudentProfileCard extends StatelessWidget {
                 decoration: const BoxDecoration(
                     color: AppColors.brand, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: Text(letter,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800)),
+                child: const Icon(Icons.person_rounded,
+                    color: Colors.white, size: 28),
               ),
               const SizedBox(width: 14),
               Expanded(

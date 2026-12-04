@@ -964,12 +964,8 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                       final student = filteredStudents[index];
                                       final name = (student['name'] ?? '')
                                           .toString();
-                                      final initial = name.isNotEmpty
-                                          ? name[0].toUpperCase()
-                                          : '?';
                                       return _StudentCard(
                                         name: name,
-                                        avatarLetter: initial,
                                         isSelected: _selectedStudent == student,
                                         isPending: student['pending'] == true,
                                         isDone:
@@ -1215,7 +1211,6 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
 
 class _StudentCard extends StatefulWidget {
   final String name;
-  final String avatarLetter;
   final bool isSelected;
   final bool isDone;
 
@@ -1227,7 +1222,6 @@ class _StudentCard extends StatefulWidget {
 
   const _StudentCard({
     required this.name,
-    required this.avatarLetter,
     required this.isSelected,
     this.isDone = false,
     this.isPending = false,
@@ -1334,15 +1328,10 @@ class _StudentCardState extends State<_StudentCard> {
                           : [],
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      widget.avatarLetter,
-                      style: TextStyle(
-                        color: widget.isSelected
-                            ? Colors.white
-                            : pal.ink2,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Icon(
+                      Icons.person_rounded,
+                      color: widget.isSelected ? Colors.white : pal.ink2,
+                      size: 18,
                     ),
                   ),
                   const SizedBox(width: 12),

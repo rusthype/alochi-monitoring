@@ -104,7 +104,7 @@ class DiagnosticQuestionCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     TextButton.icon(
                       onPressed: onOpenScratchpad,
-                      icon: const Text('✏️'),
+                      icon: const Icon(Icons.edit_rounded, size: 16),
                       label: Text(l10n.diagnosticScratchpadButton),
                     ),
                   ],

@@ -89,7 +89,8 @@ class _DiagnosticScratchpadState extends State<DiagnosticScratchpad> {
                     children: [
                       Row(
                         children: [
-                          const Text('✏️', style: TextStyle(fontSize: 22)),
+                          const Icon(Icons.edit_rounded,
+                              size: 22, color: AppColors.brand),
                           const SizedBox(width: 10),
                           Text(
                             l10n.diagnosticScratchpadButton,

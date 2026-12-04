@@ -74,12 +74,8 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                   CircleAvatar(
                     radius: 36,
                     backgroundColor: isDark ? pal.brandMuted : AppColors.brandLight,
-                    child: Text(
-                        s.studentName.isNotEmpty ? s.studentName[0] : 'T',
-                        style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.brand)),
+                    child: const Icon(Icons.person_rounded,
+                        size: 36, color: AppColors.brand),
                   ),
                   const SizedBox(height: 16),
                   Text(AppLocalizations.of(context)!.helloGreeting, style: TextStyle(color: pal.ink2)),

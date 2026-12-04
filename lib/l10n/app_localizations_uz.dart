@@ -2136,7 +2136,7 @@ class AppLocalizationsUz extends AppLocalizations {
 
   @override
   String get messagesBannerTitle =>
-      'Muhim yangiliklardan xabardor bo\'ling! 👋';
+      'Muhim yangiliklardan xabardor bo\'ling!';
 
   @override
   String get messagesBannerSubtitle =>

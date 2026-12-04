@@ -2122,7 +2122,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get messagesBannerTitle => 'Будьте в курсе важного! 👋';
+  String get messagesBannerTitle => 'Будьте в курсе важного!';
 
   @override
   String get messagesBannerSubtitle =>
