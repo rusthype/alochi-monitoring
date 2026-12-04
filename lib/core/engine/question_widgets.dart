@@ -68,11 +68,15 @@ Widget _buildQuestionImage(
       child: Center(
         child: ClipRRect(
           borderRadius: br,
-          child: Image.file(
-            packFile,
-            height: height,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => brokenImagePlaceholder(height),
+          child: Builder(
+            builder: (context) => Image.file(
+              packFile,
+              height: height,
+              fit: BoxFit.contain,
+              color: imagePaper(context),
+              colorBlendMode: BlendMode.dstOver,
+              errorBuilder: (_, __, ___) => brokenImagePlaceholder(height),
+            ),
           ),
         ),
       ),
@@ -104,11 +108,15 @@ Widget _buildQuestionImage(
     child: Center(
       child: ClipRRect(
         borderRadius: br,
-        child: Image.asset(
-          src,
-          height: height,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => brokenImagePlaceholder(height),
+        child: Builder(
+          builder: (context) => Image.asset(
+            src,
+            height: height,
+            fit: BoxFit.contain,
+            color: imagePaper(context),
+            colorBlendMode: BlendMode.dstOver,
+            errorBuilder: (_, __, ___) => brokenImagePlaceholder(height),
+          ),
         ),
       ),
     ),
