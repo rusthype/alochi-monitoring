@@ -402,9 +402,6 @@ class TestCatalogService {
       }
     }
 
-    // Heal: cached tests whose images are incomplete get a background top-up.
-    unawaited(healIncompleteTests());
-
     return entries;
   }
 
@@ -629,9 +626,10 @@ class TestCatalogService {
       }
       if (stale.isNotEmpty) await _evictImages(stale);
 
-      // Whole-test image top-up in the background (all variants); never
-      // blocks or fails this call.
-      unawaited(backgroundPrefetch(testKey, data));
+      // Images are NOT prefetched here: 30 kiosks pulling every variant of
+      // every test would hit the server rate limit. The student tap
+      // ([ensureVariantImages]) or the manual "download all" button
+      // ([backgroundPrefetch]) fetches them.
 
       return true;
     } catch (e) {
@@ -814,13 +812,13 @@ class TestCatalogService {
   /// Student-tap prepare in progress (priority over background prefetch).
   int _foreground = 0;
 
-  // ---- Background prefetch of ALL images of a test --------------------
+  // ---- Manual prefetch of ALL images of a test ("download all") ------
 
   static const _bgConcurrency = 2;
 
   /// A job gives up after this many CONSECUTIVE images that still failed
   /// after the whole backoff ladder (unreachable host, stale QA URLs), so one
-  /// broken test can't hold the workers; the heal run retries it later.
+  /// broken test can't hold the workers; a later manual download retries it.
   static const _bgFailBudget = 3;
 
   /// Active jobs, served round-robin by [_bgConcurrency] shared workers (one
@@ -836,7 +834,7 @@ class TestCatalogService {
   /// budget per test), single-flight per [testKey] (a call while one is
   /// queued/running returns that job), de-duplicated with the foreground
   /// prepare through the store's in-flight map, and yielding to it. Never
-  /// throws; a URL that still fails is left for the next heal run or the
+  /// throws; a URL that still fails is left for the next manual download or the
   /// student-tap prepare.
   Future<void> backgroundPrefetch(String testKey, Map<String, dynamic> json) {
     final running = _bgJobs[testKey];
@@ -904,7 +902,7 @@ class TestCatalogService {
       } else if (++job.failStreak >= _bgFailBudget && !job.exhausted) {
         job.aborted = true;
         debugPrint('Background prefetch: $_bgFailBudget images in a row '
-            'failed, test deferred to the next heal run');
+            'failed, test deferred to the next manual download');
       }
       _bgMaybeFinish(job);
     }
@@ -992,39 +990,11 @@ class TestCatalogService {
     }
   }
 
-  DateTime? _lastHeal;
-
   /// True while a test screen is up (read-only use of the engine's gates).
   /// Overridable for tests.
   @visibleForTesting
   static bool Function() isTestRunning = () =>
       ActiveTestGate.active.value || HeartbeatService.instance.testScreenActive;
-
-  /// Cached tests whose images are incomplete get a background job (called
-  /// on app start and after every successful catalog refresh). Never throws.
-  Future<void> healIncompleteTests() async {
-    // Decoding every cached test is expensive: at most once per 10 minutes,
-    // and never while a test is being taken.
-    final now = clock();
-    final last = _lastHeal;
-    if (isTestRunning() ||
-        (last != null && now.difference(last) < const Duration(minutes: 10))) {
-      return;
-    }
-    _lastHeal = now;
-    try {
-      for (final row in await TestCache.all()) {
-        final key = row['test_key']?.toString() ?? '';
-        if (key.isEmpty || _bgJobs.containsKey(key)) continue;
-        final data = await TestCache.get(key);
-        if (data == null) continue;
-        if (await _allPresent(_imageUrls(data))) continue;
-        unawaited(backgroundPrefetch(key, data));
-      }
-    } catch (e) {
-      debugPrint('TestCatalogService.healIncompleteTests failed: $e');
-    }
-  }
 
   static const _imageConcurrency = 4;
   static const _imageRetries = 2;

@@ -1,6 +1,6 @@
 // Monitoring roster: stays on the same group/test after a launch returns,
-// "done" badge union (backend flag + local record), and the test-level
-// "images on disk" badge (loading / ready / error + retry).
+// "done" badge union (backend flag + local record), and the manual
+// "download all" button (loading / ready / enabled-to-retry; never automatic).
 import 'dart:async';
 import 'dart:io';
 
@@ -98,9 +98,8 @@ void main() {
 
     expect(fake.testKeys, [_testKey]);
     expect(find.text(l10n(tester).rosterDoneBadge), findsNWidgets(2));
-    // No cache row -> no readiness badge at all.
-    expect(find.byIcon(Icons.check_circle_outline), findsNothing);
-    expect(find.byIcon(Icons.error_outline), findsNothing);
+    // No cache row -> no "download all" button at all.
+    expect(find.byKey(const Key('downloadAllButton')), findsNothing);
   });
 
   testWidgets('stays on the roster after the launch returns, reloads students',
@@ -202,21 +201,57 @@ void main() {
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
     });
 
-    testWidgets('error after a failed pass; tap retries and turns ready',
+    testWidgets('nothing is downloaded by itself; the button does it on tap',
+        (tester) async {
+      var requests = 0;
+      store = TestImageStore(
+        root: Directory('${dir.path}/imgs2'),
+        client: MockClient((req) async {
+          requests++;
+          return http.Response.bytes(_png, 200);
+        }),
+        timeout: const Duration(seconds: 2),
+      );
+      await tester.runAsync(store.init);
+      svc = TestCatalogService(_RosterApi([]),
+          store: store,
+          retryDelay: Duration.zero,
+          bgJitter: () => Duration.zero,
+          bgBackoff: const [Duration.zero],
+          bgYield: const Duration(milliseconds: 5));
+      await pumpRoster(tester, catalog: svc);
+      await settleIo(tester);
+      // Roster is up, test cached, images missing: no request, no spinner on
+      // any student row, enabled "download all".
+      expect(requests, 0);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      final all = find.byKey(const Key('downloadAllButton'));
+      expect(all, findsOneWidget);
+      expect(find.byIcon(Icons.download_rounded), findsOneWidget);
+
+      await tester.tap(all);
+      await tester.pump();
+      await settleIo(tester);
+      await settleIo(tester);
+      expect(requests, 1);
+      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(all).onPressed, isNull);
+    });
+
+    testWidgets('failed pass leaves the button enabled to retry',
         (tester) async {
       fail = true;
       await tester.runAsync(() => svc.backgroundPrefetch(_testKey, data));
       await pumpRoster(tester, catalog: svc);
       await settleIo(tester);
-      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(find.byIcon(Icons.download_rounded), findsOneWidget);
 
       fail = false;
-      await tester.tap(find.byIcon(Icons.error_outline));
+      await tester.tap(find.byKey(const Key('downloadAllButton')));
       await tester.pump();
       await settleIo(tester);
       await settleIo(tester);
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
-      expect(find.byIcon(Icons.error_outline), findsNothing);
     });
   });
 }

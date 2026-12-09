@@ -586,6 +586,7 @@
   "otherSchools": "Boshqa maktablar",
   "schoolCodeOrName": "Maktab kodi / nomi",
   "downloaded": "Yuklab olingan",
+  "downloadAllTests": "Hammasini yuklab olish",
   "downloading": "Yuklab olinmoqda",
   "enterSchoolError": "Maktabni kiriting",
   "schoolPrefix": "{code}-maktab",

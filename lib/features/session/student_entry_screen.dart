@@ -25,7 +25,7 @@ import '../../shared/theme/app_theme.dart';
 import '../diagnostic/widgets/school_picker_body.dart'
     show SchoolPickerErrorBanner;
 import '../diagnostic/widgets/diagnostic_widgets.dart'
-    show StudentPrefetchStatus, StudentStatusBadge;
+    show StudentPrefetchStatus;
 import 'runner_dispatch.dart';
 import 'test_session.dart';
 import '../../core/widgets/skeleton.dart';
@@ -349,8 +349,9 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
         language: (_selectedGroup?['language'] ?? '').toString(),
       );
 
-  /// Test-level "images on disk" badge: loading while the background prefetch
-  /// runs, then ready (all variants complete) or error (retry on tap).
+  /// Test-level "all images on disk" state behind the "download all" button:
+  /// loading while a manual prefetch runs, ready (all variants complete) or
+  /// error (= incomplete, the button is enabled).
   Future<void> _refreshTestStatus() async {
     final key = widget.session.testKey;
     final token = ++_statusToken;
@@ -374,6 +375,34 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
     }
     if (!mounted || token != _statusToken) return;
     setState(() => _testStatus = next);
+  }
+
+  /// "Download all": every variant's images of this test, for offline use
+  /// without tapping each child first. Disabled while running / once complete.
+  Widget _downloadAllButton(AppLocalizations l10n) {
+    final status = _testStatus!;
+    final busy = status == StudentPrefetchStatus.loading;
+    final done = status == StudentPrefetchStatus.ready;
+    return OutlinedButton.icon(
+      key: const Key('downloadAllButton'),
+      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+      onPressed: busy || done || _launching ? null : _retryTestPrefetch,
+      icon: busy
+          ? const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(
+              done ? Icons.check_circle_outline : Icons.download_rounded,
+              size: 18,
+            ),
+      label: Text(busy
+          ? l10n.downloading
+          : done
+              ? l10n.downloaded
+              : l10n.downloadAllTests),
+    );
   }
 
   Future<void> _retryTestPrefetch() async {
@@ -805,23 +834,44 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                   // accepts its signed roster); a USB pack can
                                   // take a local child.
                                   if (!_loadingStudents &&
-                                      (!isOfflineModeOpen ||
+                                      (_testStatus != null ||
+                                          !isOfflineModeOpen ||
                                           OfflinePackSession.isActive))
                                     Padding(
                                       padding:
                                           const EdgeInsets.only(bottom: 12),
                                       child: Align(
                                         alignment: Alignment.centerRight,
-                                        child: OutlinedButton.icon(
-                                          key: const Key('addStudentButton'),
-                                          style: OutlinedButton.styleFrom(
-                                              minimumSize: const Size(0, 48)),
-                                          onPressed:
-                                              _launching ? null : _addStudent,
-                                          icon: const Icon(
-                                              Icons.person_add_alt_1_rounded,
-                                              size: 18),
-                                          label: Text(l10n.addStudentButton),
+                                        child: Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          alignment: WrapAlignment.end,
+                                          children: [
+                                            // Manual only: pulling every
+                                            // variant on every kiosk by itself
+                                            // would hit the server rate limit.
+                                            if (_testStatus != null)
+                                              _downloadAllButton(l10n),
+                                            if (!isOfflineModeOpen ||
+                                                OfflinePackSession.isActive)
+                                              OutlinedButton.icon(
+                                                key: const Key(
+                                                    'addStudentButton'),
+                                                style:
+                                                    OutlinedButton.styleFrom(
+                                                        minimumSize:
+                                                            const Size(0, 48)),
+                                                onPressed: _launching
+                                                    ? null
+                                                    : _addStudent,
+                                                icon: const Icon(
+                                                    Icons
+                                                        .person_add_alt_1_rounded,
+                                                    size: 18),
+                                                label: Text(
+                                                    l10n.addStudentButton),
+                                              ),
+                                          ],
                                         ),
                                       ),
                                     ),
@@ -970,8 +1020,6 @@ class _StudentEntryScreenState extends State<StudentEntryScreen> {
                                         isPending: student['pending'] == true,
                                         isDone:
                                             _done.contains(_rosterKey(student)),
-                                        testStatus: _testStatus,
-                                        onRetryStatus: _retryTestPrefetch,
                                         onTap: () {
                                           setState(
                                               () => _selectedStudent = student);
@@ -1216,8 +1264,6 @@ class _StudentCard extends StatefulWidget {
 
   /// Added by a proctor, awaiting admin approval ("Tasdiq kutilmoqda").
   final bool isPending;
-  final StudentPrefetchStatus? testStatus;
-  final VoidCallback? onRetryStatus;
   final VoidCallback onTap;
 
   const _StudentCard({
@@ -1225,8 +1271,6 @@ class _StudentCard extends StatefulWidget {
     required this.isSelected,
     this.isDone = false,
     this.isPending = false,
-    this.testStatus,
-    this.onRetryStatus,
     required this.onTap,
   });
 
@@ -1450,22 +1494,6 @@ class _StudentCardState extends State<_StudentCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (widget.testStatus != null)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: StudentStatusBadge(
-                        status: widget.testStatus!,
-                        onRetryTap: widget.onRetryStatus,
-                        tooltip: switch (widget.testStatus!) {
-                          StudentPrefetchStatus.ready =>
-                            AppLocalizations.of(context)!.downloaded,
-                          StudentPrefetchStatus.loading =>
-                            AppLocalizations.of(context)!.downloading,
-                          StudentPrefetchStatus.error =>
-                            AppLocalizations.of(context)!.rosterTestNotLoaded,
-                        },
-                      ),
-                    ),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     width: 20,

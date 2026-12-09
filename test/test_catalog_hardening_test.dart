@@ -236,7 +236,8 @@ void main() {
       api.tests['k'] = _spec({'1': ['own', 'new']}, version: 2);
       behaviour[_u('own')] = (_) async => http.Response.bytes([..._png, 7], 200);
       expect(await svc.download('k'), isTrue);
-      await svc.backgroundJob('k');
+      // download() fetches no images by itself; the manual prefetch does.
+      await svc.backgroundPrefetch('k', api.tests['k']!);
       expect(store.cachedFile(_u('shared')), isNotNull); // other test's
       // fresh copy of `own` was fetched again, not the stale one
       expect(attempts[_u('own')], 2);
@@ -246,10 +247,10 @@ void main() {
     test('same version re-download evicts nothing', () async {
       api.tests['k'] = _spec({'1': ['own']});
       await svc.download('k');
-      await svc.backgroundJob('k');
+      await svc.backgroundPrefetch('k', api.tests['k']!);
       requested.clear();
       await svc.download('k');
-      await svc.backgroundJob('k');
+      await svc.backgroundPrefetch('k', api.tests['k']!);
       expect(requested, isEmpty);
     });
   });
@@ -313,42 +314,6 @@ void main() {
       running = false;
       await job;
       expect(requested.toSet(), {_u('a'), _u('b')});
-    });
-
-    test('heal runs at most once per 10 minutes and never during a test',
-        () async {
-      api.tests['k'] = _spec({'1': ['a']});
-      await svc.download('k');
-      await svc.backgroundJob('k');
-      var now = DateTime(2026, 10, 28, 9);
-      TestCatalogService.clock = () => now;
-
-      void wipe() {
-        for (final f in Directory('${dir.path}/imgs').listSync()) {
-          f.deleteSync();
-        }
-        requested.clear();
-      }
-
-      TestCatalogService.isTestRunning = () => true;
-      wipe();
-      await svc.healIncompleteTests(); // test running: skipped, not counted
-      expect(requested, isEmpty);
-
-      TestCatalogService.isTestRunning = () => false;
-      await svc.healIncompleteTests();
-      await svc.backgroundJob('k');
-      expect(requested, [_u('a')]);
-
-      wipe();
-      now = now.add(const Duration(minutes: 5));
-      await svc.healIncompleteTests();
-      expect(requested, isEmpty); // throttled
-
-      now = now.add(const Duration(minutes: 6));
-      await svc.healIncompleteTests();
-      await svc.backgroundJob('k');
-      expect(requested, [_u('a')]);
     });
   });
 

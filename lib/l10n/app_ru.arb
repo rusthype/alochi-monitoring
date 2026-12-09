@@ -541,6 +541,7 @@
   "otherSchools": "Другие школы",
   "schoolCodeOrName": "Код / название школы",
   "downloaded": "Скачано",
+  "downloadAllTests": "Скачать всё",
   "downloading": "Скачивается",
   "enterSchoolError": "Введите школу",
   "schoolPrefix": "Школа №{code}",

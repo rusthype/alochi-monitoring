@@ -617,48 +617,35 @@ void main() {
     expect(store.cachedFile(_u(100)), isNull);
   });
 
-  test('refresh() heals incomplete cached tests in the background', () async {
+  test('refresh() and download() fetch no images by themselves', () async {
     final data = _test(2);
     final store = newStore();
     await store.init();
     final api = _Api([
-      {'test_key': 'k', 'title': 'T', 'grade': 5, 'version': 1}
+      {'test_key': 'k', 'title': 'T', 'grade': 5, 'version': 1},
+      {'test_key': 'j', 'title': 'T', 'grade': 5, 'version': 1},
     ], {
-      'k': data
+      'k': data,
+      'j': data
     });
     final svc = svcBg(store, api);
     await TestCache.upsert('k', 'T', 5, 1, jsonEncode(data)); // JSON only
-    await svc.refresh();
-    for (var i = 0; i < 100; i++) {
-      if (await svc.variantImagesComplete(data, 1) &&
-          await svc.variantImagesComplete(data, 2)) {
-        break;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    requested.clear();
+    await svc.refresh(); // 30 kiosks must not all pull every image
+    expect(await svc.download('j'), isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(requested, isEmpty);
+    expect(svc.backgroundJob('k'), isNull);
+    expect(svc.backgroundJob('j'), isNull);
+    for (final u in allUrls(data)) {
+      expect(store.cachedFile(u), isNull, reason: u);
     }
+
+    // The manual "download all" is the only way to fetch the whole test.
+    await svc.backgroundPrefetch('k', data);
     for (final u in allUrls(data)) {
       expect(store.cachedFile(u), isNotNull, reason: u);
     }
-  });
-
-  test('download() returns before the background job finishes', () async {
-    final data = _test(2);
-    final gate = Completer<void>();
-    behaviour = {
-      for (final u in allUrls(data).toSet())
-        u: (_) async {
-          await gate.future;
-          return http.Response.bytes(_png, 200);
-        }
-    };
-    final store = newStore();
-    await store.init();
-    final svc = svcBg(store, _Api([], {'k': data}));
-    expect(await svc.download('k'), isTrue); // returns while gated
-    expect(store.cachedFile(_u(100)), isNull);
-    gate.complete();
-    await svc.backgroundPrefetch('k', data); // joins the running job
-    expect(store.cachedFile(_u(100)), isNotNull);
   });
 
   testWidgets('(d) launchRunner refuses when one image is missing and never '
