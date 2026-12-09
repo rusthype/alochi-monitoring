@@ -37,6 +37,7 @@ void main() {
     Future<MonitoringSchoolSources> Function() load, {
     Map<String, Object> prefs = const {},
     bool dark = false,
+    bool setupReplaces = false,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final sp = await SharedPreferences.getInstance();
@@ -60,8 +61,14 @@ void main() {
           path: '/session_setup',
           builder: (_, s) {
             setupExtra = s.extra;
-            return const Text('SETUP');
+            return setupReplaces
+                ? const _ReplacingSetup()
+                : const Text('SETUP');
           },
+        ),
+        GoRoute(
+          path: '/group_select/:code',
+          builder: (_, __) => const Text('GROUPS'),
         ),
       ],
     );
@@ -129,6 +136,48 @@ void main() {
         (await SharedPreferences.getInstance())
             .getString(kLastMonitoringSchoolKey),
         'u26');
+  });
+
+  // Regression (2026-12-09): the real /session_setup swaps itself for
+  // /group_select with pushReplacement, which leaves the picker's push Future
+  // unresolved forever; after back the cards must still be tappable.
+  testWidgets('cards stay tappable after setup pushReplacement + back',
+      (t) async {
+    await pump(
+      t,
+      () async => sources([
+        entry('t1', [btn('26', 'u26')]),
+      ]),
+      setupReplaces: true,
+    );
+    await t.tap(find.text('26-maktab'));
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('GROUPS'), findsOneWidget);
+    GoRouter.of(t.element(find.text('GROUPS'))).pop();
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.byType(SchoolPickScreen), findsOneWidget);
+
+    await t.tap(find.text('26-maktab'));
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('GROUPS'), findsOneWidget);
+  });
+
+  testWidgets('double tap pushes /session_setup once', (t) async {
+    await pump(
+      t,
+      () async => sources([
+        entry('t1', [btn('26', 'u26')]),
+      ]),
+    );
+    final r = GoRouter.of(t.element(find.byType(SchoolPickScreen)));
+    await t.tap(find.text('26-maktab'));
+    await t.tap(find.text('26-maktab'), warnIfMissed: false);
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('SETUP'), findsOneWidget);
+    r.pop();
+    await t.pumpAndSettle(const Duration(seconds: 1));
+    // One pop is enough to get back: only a single setup route was stacked.
+    expect(find.byType(SchoolPickScreen), findsOneWidget);
   });
 
   testWidgets('school known only from the live list gets a fallback entry',
@@ -213,4 +262,26 @@ void main() {
     expect(find.byType(SchoolPickScreen), findsNothing);
     expect(find.text('LOGIN'), findsOneWidget);
   });
+}
+
+/// Stand-in for the real SessionSetupScreen: right after it is shown it
+/// replaces itself with /group_select (SessionSetupScreen._submit does that
+/// once the PIN is right).
+class _ReplacingSetup extends StatefulWidget {
+  const _ReplacingSetup();
+  @override
+  State<_ReplacingSetup> createState() => _ReplacingSetupState();
+}
+
+class _ReplacingSetupState extends State<_ReplacingSetup> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => context.pushReplacement('/group_select/26'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => const Text('SETUP');
 }

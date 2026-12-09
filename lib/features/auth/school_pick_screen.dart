@@ -212,7 +212,7 @@ class _SchoolPickScreenState extends State<SchoolPickScreen> {
     }
   }
 
-  Future<void> _select(DiagnosticSchool s) async {
+  void _select(DiagnosticSchool s) {
     if (_selecting) return;
     _selecting = true;
     final row = s.raw['row'] as MonitoringSchoolRow;
@@ -238,11 +238,15 @@ class _SchoolPickScreenState extends State<SchoolPickScreen> {
     container.read(selectedSchoolCodeProvider.notifier).state = row.code;
     _remember(s.id);
     // push (not replace): this screen stays underneath as the back target.
-    try {
-      await context.push('/session_setup', extra: {'testKey': entry.testKey});
-    } finally {
-      _selecting = false;
-    }
+    // Deliberately NOT awaited: /session_setup swaps itself for /group_select
+    // via pushReplacement, and go_router drops the replaced page's completer
+    // without completing it — so this Future never resolves and an
+    // `await ... finally { _selecting = false }` left every school card dead
+    // after the proctor came back with the back button (2026-12-09 bug).
+    // The guard only has to cover the frames before the pushed route lands;
+    // once it is on top it blocks taps on this screen by itself.
+    context.push('/session_setup', extra: {'testKey': entry.testKey});
+    Future.delayed(const Duration(milliseconds: 600), () => _selecting = false);
   }
 
   void _close() => context.canPop() ? context.pop() : context.go('/');
