@@ -20,6 +20,7 @@
 //
 // Duration default: 60 seconds per answerable question, clamped to [60s, 90min].
 
+import '../../core/security/exam_proof_store.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
@@ -355,6 +356,12 @@ class _EngineHostScreenState extends State<EngineHostScreen> {
     // nowhere else: keep the completed attempt record (do NOT clear it) and
     // show the in-place retry state instead of a thank-you screen.
     try {
+      // The school proof is bound to THIS row now: a different school's code
+      // entered later must not re-sign an older result. The key is moved to
+      // the X-Exam-Proof header when the row is sent (api_client).
+      final proof = await ExamProofStore.instance
+          .proofForSchoolCode(payload['school_code']?.toString() ?? '');
+      if (proof != null) payload[kExamProofPayloadKey] = proof;
       await OfflineQueue.enqueueLocal(payload, token);
     } catch (e, st) {
       debugPrint('EngineHostScreen: enqueueLocal error: $e\n$st');

@@ -14,6 +14,7 @@ import '../models/test_catalog.dart';
 import '../db/offline_queue.dart';
 import '../db/local_students_db.dart';
 import '../db/diagnostic_history_db.dart';
+import '../security/exam_proof_store.dart';
 import '../services/server_clock.dart';
 import '../sync/server_backoff.dart';
 import '../../features/diagnostic/data/diagnostic_kiosk_api.dart'
@@ -477,6 +478,15 @@ class MonitoringApi {
     }
   }
 
+  /// "Test oynasi kodi" -> signed school proof. Anonymous endpoint; throws
+  /// [ApiException] (400 wrong/expired code, 429 locked out, statusCode 0 =
+  /// no network). Null when the answer has no usable proof. The code is never
+  /// logged.
+  Future<ExamProof?> redeemExamWindow(String code) async {
+    final data = await _post('/exam-window/redeem/', {'code': code});
+    return ExamProof.tryParse(data);
+  }
+
   /// Returns the decoded response body (contains `ok`, and optionally
   /// `conflict`/`terminated` flags — see HeartbeatService for how these are
   /// consumed). Throws [ApiException] on HTTP/network failure, same as
@@ -505,6 +515,7 @@ class MonitoringApi {
     String? macAddress,
     List<String>? capabilities,
   }) async {
+    final proof = await ExamProofStore.instance.proofForSchoolCode(schoolCode);
     return _post('/session/ping/', {
       'session_id': sessionId,
       'school_code': schoolCode,
@@ -532,6 +543,8 @@ class MonitoringApi {
         'mac_address': macAddress,
       if (capabilities != null && capabilities.isNotEmpty)
         'capabilities': capabilities,
+    }, extraHeaders: {
+      if (proof != null) kExamProofHeader: proof,
     });
   }
 
@@ -1222,10 +1235,19 @@ class MonitoringApi {
   Future<Map<String, dynamic>> submitLocalResultFull(
       Map<String, dynamic> payload, String token) async {
     try {
+      // `_exam_proof` is a queue-only carrier: it moves to the header and the
+      // server never sees it in the body.
+      final body = Map<String, dynamic>.from(payload);
+      final carried = body.remove(kExamProofPayloadKey);
       final resp = await _send(() => http.post(
             Uri.parse('$_base/result/'),
-            headers: {..._headers, 'Idempotency-Key': token},
-            body: jsonEncode(payload),
+            headers: {
+              ..._headers,
+              'Idempotency-Key': token,
+              if (carried is String && carried.isNotEmpty)
+                kExamProofHeader: carried,
+            },
+            body: jsonEncode(body),
           ));
       return _submitVerdict(resp, 'submitLocalResultFull',
           holdRejected: true);

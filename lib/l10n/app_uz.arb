@@ -1729,5 +1729,14 @@
   "exportParentTipsText": "• Har kuni 20–30 daqiqa o'qish vaqti\n• Zaif fanni birgalikda takrorlang\n• Rag'batlantiring va sabr bilan o'rgating",
   "exportFooterBrand": "A'lochi Ta'lim · alochi.org",
   "testAttemptsExhaustedTitle": "Urinishlar limiti tugagan",
-  "testAttemptsExhaustedBody": "Bu o'quvchi bu test uchun barcha urinishlarini ishlatib bo'lgan. Qayta topshirish uchun administratordan ruxsat so'rang (panelda qayta topshirishga ruxsat berish)."
+  "testAttemptsExhaustedBody": "Bu o'quvchi bu test uchun barcha urinishlarini ishlatib bo'lgan. Qayta topshirish uchun administratordan ruxsat so'rang (panelda qayta topshirishga ruxsat berish).",
+  "examCodeTitle": "Test oynasi kodi",
+  "examCodeInstruction": "Administrator bergan 8 belgili kodni kiriting. Kod bir marta kiritiladi va test davri tugaguncha eslab qolinadi.",
+  "examCodeHint": "8 belgili kod",
+  "examCodeLaterNote": "Kodsiz natijalar ota-onaga yuborilmasligi mumkin.",
+  "examCodeLaterBtn": "Keyinroq",
+  "examCodeInvalid": "Kod noto'g'ri yoki muddati o'tgan",
+  "examCodeTooMany": "Juda ko'p urinish, keyinroq qayta urinib ko'ring",
+  "examCodeNeedsInternet": "Internet kerak",
+  "examCodeOtherSchool": "Bu kod boshqa maktabniki"
 }

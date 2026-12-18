@@ -8,6 +8,7 @@ import '../../features/auth/login_screen.dart';
 import '../../features/session/session_providers.dart';
 import '../../features/session/test_session.dart';
 import '../widgets/error_screen.dart';
+import '../../features/session/exam_code_screen.dart';
 import '../../features/session/session_setup_screen.dart';
 import '../../features/auth/school_pick_screen.dart';
 import '../../features/session/group_select_screen.dart';
@@ -73,6 +74,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             final extra = state.extra as Map<String, dynamic>? ?? {};
             return SessionSetupScreen(
               testKey: extra['testKey'] as String? ?? '',
+            );
+          }),
+      GoRoute(
+          path: '/exam_code',
+          redirect: _requireExtra(['schoolCode']),
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>;
+            return ExamCodeScreen(
+              schoolCode: extra['schoolCode']?.toString() ?? '',
+              schoolId: extra['schoolId']?.toString() ?? '',
+              schoolLabel: extra['schoolLabel']?.toString() ?? '',
             );
           }),
       GoRoute(

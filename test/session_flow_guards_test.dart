@@ -10,6 +10,8 @@ import 'package:alochi_monitoring/core/db/test_cache.dart';
 import 'package:alochi_monitoring/core/router/app_router.dart';
 import 'package:alochi_monitoring/core/services/groups_cache.dart';
 import 'package:alochi_monitoring/core/services/test_catalog_service.dart';
+import 'package:alochi_monitoring/core/security/exam_proof_store.dart';
+import 'package:alochi_monitoring/features/session/exam_code_screen.dart';
 import 'package:alochi_monitoring/features/session/group_select_screen.dart';
 import 'package:alochi_monitoring/features/session/session_providers.dart';
 import 'package:alochi_monitoring/features/session/session_setup_screen.dart';
@@ -115,12 +117,35 @@ class _Api extends MonitoringApi {
   }
 }
 
+class _MemProofBackend implements ExamProofBackend {
+  String? value;
+  @override
+  Future<String?> read() async => value;
+  @override
+  Future<void> write(String v) async => value = v;
+  @override
+  Future<void> delete() async => value = null;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late MonitoringApi savedApi;
+  late ExamProofStore savedProofs;
   late _Api fake;
 
+  /// A valid stored exam-window proof for the school: the proctor goes
+  /// straight from the PIN to group select.
+  void useProofFor(String schoolId, String code) {
+    ExamProofStore.instance.save(ExamProof(
+        proof: 'P',
+        schoolId: schoolId,
+        schoolCode: code,
+        validUntil: DateTime.utc(2099)));
+  }
+
   setUp(() {
+    savedProofs = ExamProofStore.instance;
+    ExamProofStore.instance = ExamProofStore(backend: _MemProofBackend());
     savedApi = api;
     fake = _Api();
     api = fake;
@@ -129,6 +154,7 @@ void main() {
     TestCache.enterMemoryMode();
   });
   tearDown(() {
+    ExamProofStore.instance = savedProofs;
     api = savedApi;
     TestCache.exitMemoryMode();
   });
@@ -225,6 +251,7 @@ void main() {
 
     testWidgets('double Enter on the PIN moves to group select once',
         (tester) async {
+      useProofFor('u39', '39');
       fake.schools = [
         {'school_code': '39', 'label': '39-maktab', 'school_id': 'u39'}
       ];
@@ -250,6 +277,52 @@ void main() {
       // was ever created (a second Enter used to replace it with another).
       expect(stackDepth(router), before);
       expect(fake.groupsCalls, 1);
+    });
+
+    testWidgets('no stored proof: the exam-code screen comes after the PIN; '
+        '"Keyinroq" continues to group select', (tester) async {
+      fake.schools = [
+        {'school_code': '39', 'label': '39-maktab', 'school_id': 'u39'}
+      ];
+      fake.groups = [
+        {'id': 'g1', 'name': '5-A'}
+      ];
+      final (_, router) = await boot(tester);
+      router.push('/school_select');
+      await settle(tester);
+      await tester.tap(find.text('39-maktab'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '3939');
+      tester.widget<TextField>(find.byType(TextField)).onSubmitted!('3939');
+      await settle(tester, 8);
+
+      expect(find.byType(ExamCodeScreen), findsOneWidget);
+      expect(find.byType(GroupSelectScreen), findsNothing);
+
+      await tester.tap(find.byKey(const Key('examCodeLater')));
+      await settle(tester, 8);
+      expect(find.byType(GroupSelectScreen), findsOneWidget);
+    });
+
+    testWidgets('backing out of the exam-code screen stays on the PIN screen',
+        (tester) async {
+      fake.schools = [
+        {'school_code': '39', 'label': '39-maktab', 'school_id': 'u39'}
+      ];
+      final (_, router) = await boot(tester);
+      router.push('/school_select');
+      await settle(tester);
+      await tester.tap(find.text('39-maktab'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), '3939');
+      tester.widget<TextField>(find.byType(TextField)).onSubmitted!('3939');
+      await settle(tester, 8);
+      expect(find.byType(ExamCodeScreen), findsOneWidget);
+
+      router.pop();
+      await settle(tester, 8);
+      expect(find.byType(SessionSetupScreen), findsOneWidget);
+      expect(find.byType(GroupSelectScreen), findsNothing);
     });
   });
 

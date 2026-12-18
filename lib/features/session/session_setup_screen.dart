@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/security/exam_proof_store.dart';
 import '../../core/services/test_catalog_service.dart';
 import '../../shared/theme/app_palette.dart';
 import '../../shared/theme/app_theme.dart';
@@ -99,10 +100,32 @@ class _SessionSetupScreenState extends ConsumerState<SessionSetupScreen> {
     await Future.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
 
+    if (!await _examCodeReady(_selected!)) {
+      if (mounted) setState(() => _isChecking = false);
+      return;
+    }
+    if (!mounted) return;
+
     // schoolId — extra orqali uzatiladi (UUID'ni URL segmentiga aralashtirmaslik
     // uchun), School.number kolliziyasiz maktab aniqlash uchun (2026-09-07).
     context.pushReplacement('/group_select/${_selected!.schoolCode}',
         extra: {'schoolId': _selected!.schoolId});
+  }
+
+  /// A stored, unexpired exam-window proof of this school lets the proctor
+  /// straight through; otherwise the code screen is pushed. `false` only when
+  /// the proctor backed out of it ("Keyinroq" / verified both return true).
+  Future<bool> _examCodeReady(SchoolButton sb) async {
+    if (sb.schoolId.isEmpty && sb.schoolCode.isEmpty) return true;
+    final proof = await ExamProofStore.instance
+        .validFor(schoolId: sb.schoolId, schoolCode: sb.schoolCode);
+    if (proof != null || !mounted) return true;
+    final done = await context.push<bool>('/exam_code', extra: {
+      'schoolId': sb.schoolId,
+      'schoolCode': sb.schoolCode,
+      'schoolLabel': sb.label,
+    });
+    return done == true;
   }
 
   @override

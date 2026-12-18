@@ -23,7 +23,7 @@ class HeartbeatService with WidgetsBindingObserver {
   /// [reconcileProctorState]) and the seat-binding `machine_id`/`mac_address`
   /// request fields — an older kiosk build that omits this list still gets
   /// served the legacy top-level `{"action":"lock"}` command instead.
-  static const List<String> _capabilities = ['pause_lock', 'seat_id'];
+  static const List<String> _capabilities = ['pause_lock', 'seat_id', 'exam_proof'];
 
   Timer? _timer;
   bool _started = false;
