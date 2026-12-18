@@ -122,7 +122,17 @@ class _ExamCodeScreenState extends State<ExamCodeScreen> {
       debugPrint('ExamCodeScreen: redeem failed (${e.runtimeType})');
       if (mounted) setState(() => _err = _errorText(l10n, e));
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+        // The field is disabled while the request runs and the click on the
+        // button moves focus away: give the field the focus back so the next
+        // code can be typed straight away (nothing to refocus after a pop).
+        if (_err != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _focus.requestFocus();
+          });
+        }
+      }
     }
   }
 

@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../services/server_clock.dart';
+import 'secure_storage_guard.dart';
 
 /// Where a queued / pinging result may still use a proof after `valid_until`:
 /// a test started inside the window may finish a little after it, and the
@@ -84,12 +85,16 @@ class SecureExamProofBackend implements ExamProofBackend {
   );
   static const _key = 'exam_proof_v1';
 
+  // Guarded: a read-only data file makes the plugin retry its write forever.
   @override
-  Future<String?> read() => _storage.read(key: _key);
+  Future<String?> read() =>
+      SecureStorageGuard.read(() => _storage.read(key: _key));
   @override
-  Future<void> write(String value) => _storage.write(key: _key, value: value);
+  Future<void> write(String value) =>
+      SecureStorageGuard.write(() => _storage.write(key: _key, value: value));
   @override
-  Future<void> delete() => _storage.delete(key: _key);
+  Future<void> delete() =>
+      SecureStorageGuard.write(() => _storage.delete(key: _key));
 }
 
 class ExamProofStore {

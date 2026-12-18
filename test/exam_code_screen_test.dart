@@ -1,5 +1,8 @@
 import 'package:alochi_monitoring/core/api/api_client.dart';
+import 'dart:async';
+
 import 'package:alochi_monitoring/core/security/exam_proof_store.dart';
+import 'package:alochi_monitoring/core/security/secure_storage_guard.dart';
 import 'package:alochi_monitoring/features/session/exam_code_screen.dart';
 import 'package:alochi_monitoring/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -28,11 +31,12 @@ void main() {
   String? sentCode;
 
   Future<void> boot(
-      WidgetTester tester, Future<ExamProof?> Function(String) redeem) async {
+      WidgetTester tester, Future<ExamProof?> Function(String) redeem,
+      {ExamProofBackend? backend}) async {
     popped = null;
     sentCode = null;
     mem = _MemBackend();
-    store = ExamProofStore(backend: mem);
+    store = ExamProofStore(backend: backend ?? mem);
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -152,4 +156,50 @@ void main() {
     expect(sentCode, isNull);
     expect(mem.value, isNull);
   });
+
+  testWidgets(
+      'after a failed attempt the field keeps the focus and takes the next code',
+      (tester) async {
+    // a real request takes time: the field is disabled (and unfocused) meanwhile
+    await boot(tester, (_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      throw const ApiException(400, 'x');
+    });
+    await submit(tester, 'ABCD2345');
+    final field = find.byKey(const Key('examCodeField'));
+    expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue,
+        reason: 'no extra click needed after an error');
+    await tester.enterText(field, 'wxyz-9876');
+    await tester.pump();
+    expect(find.text('WXYZ9876'), findsOneWidget);
+  });
+
+  testWidgets(
+      'storage that never answers: the screen continues within the deadline, proof kept for this run',
+      (tester) async {
+    SecureStorageGuard.resetForTest();
+    SecureStorageGuard.probeWritable = () async {};
+    addTearDown(SecureStorageGuard.resetForTest);
+    await boot(tester, (_) async => _proof(), backend: _HangingStore());
+    await tester.enterText(find.byKey(const Key('examCodeField')), 'ABCD2345');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('examCodeConfirm')));
+    await tester.pump(const Duration(seconds: 3));
+    expect(popped, isNull, reason: 'still within the storage deadline');
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6)); // > 8 s guard deadline
+    await tester.pumpAndSettle();
+    expect(popped, isTrue, reason: 'bounded wait, then the app carries on');
+    expect((await store.current())?.proof, 'PROOF');
+  });
+}
+
+class _HangingStore implements ExamProofBackend {
+  @override
+  Future<String?> read() async => null;
+  @override
+  Future<void> write(String v) =>
+      SecureStorageGuard.write(() => Completer<void>().future);
+  @override
+  Future<void> delete() async {}
 }

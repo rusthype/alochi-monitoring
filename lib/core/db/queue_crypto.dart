@@ -15,6 +15,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../security/secure_storage_guard.dart';
+
 class QueueCrypto {
   static const _storage = FlutterSecureStorage(
     wOptions: WindowsOptions(useBackwardCompatibility: false),
@@ -27,8 +29,12 @@ class QueueCrypto {
 
   static Future<QueueKeys> _getKeys() {
     return _keysFuture ??= resolveKeys(
-      readStore: () => _storage.read(key: _keyStorageKey),
-      writeStore: (v) => _storage.write(key: _keyStorageKey, value: v),
+      // Guarded: with an unwritable plugin file the unguarded write never
+      // returns, and this memoized future would block every result save.
+      readStore: () =>
+          SecureStorageGuard.read(() => _storage.read(key: _keyStorageKey)),
+      writeStore: (v) => SecureStorageGuard.write(
+          () => _storage.write(key: _keyStorageKey, value: v)),
       readFile: _readFallbackFile,
       writeFile: _writeFallbackFile,
     );
