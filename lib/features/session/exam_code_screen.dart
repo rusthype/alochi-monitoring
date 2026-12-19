@@ -18,7 +18,14 @@ import '../../shared/widgets/pill_top_bar.dart';
 
 const int kExamCodeLength = 8;
 
-/// Upper-cases and drops everything that is not a letter or digit (a pasted
+// Cyrillic letter -> Latin letter printed on the same physical key (ЙЦУКЕН).
+// Ў and Қ are the Uzbek Cyrillic layout's letters on the O and S keys; its
+// other letters sit where the Russian ones do.
+const String _cyrillicKeys = 'ЙЦУКЕНГШЩЗФЫВАПРОЛДЯЧСМИТЬЎҚ';
+const String _latinKeys = 'QWERTYUIOPASDFGHJKLZXCVBNMOS';
+
+/// Upper-cases, reads Cyrillic as the Latin letter on the same key (the teacher
+/// forgot to switch the layout), and drops everything that is not a letter or digit (a pasted
 /// "abcd-2345" or "ABCD 2345" becomes ABCD2345), capped at [kExamCodeLength].
 class ExamCodeFormatter extends TextInputFormatter {
   const ExamCodeFormatter();
@@ -26,7 +33,11 @@ class ExamCodeFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
-    var t = newValue.text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    var t = newValue.text.toUpperCase().split('').map((c) {
+      final i = _cyrillicKeys.indexOf(c);
+      return i < 0 ? c : _latinKeys[i];
+    }).join();
+    t = t.replaceAll(RegExp(r'[^A-Z0-9]'), '');
     if (t.length > kExamCodeLength) t = t.substring(0, kExamCodeLength);
     return TextEditingValue(
       text: t,
@@ -273,6 +284,13 @@ class _ExamCodeScreenState extends State<ExamCodeScreen> {
                                     contentPadding: const EdgeInsets.symmetric(
                                         vertical: 16),
                                   ),
+                                  // Only on a text change: refocusing moves
+                                  // the selection and must keep the error.
+                                  onChanged: (_) {
+                                    if (_err != null) {
+                                      setState(() => _err = null);
+                                    }
+                                  },
                                   onSubmitted: (_) => _submit(),
                                 ),
                               ),

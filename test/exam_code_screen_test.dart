@@ -85,6 +85,43 @@ void main() {
     expect(find.text('ABCD2345'), findsOneWidget);
   });
 
+  String format(String typed) => const ExamCodeFormatter()
+      .formatEditUpdate(TextEditingValue.empty, TextEditingValue(text: typed))
+      .text;
+
+  test('Cyrillic layout: every code character can be typed, both cases', () {
+    // backend CODE_ALPHABET (apps/monitoring/services/exam_proof.py) and the
+    // ЙЦУКЕН key carrying each of its characters
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const keys = 'ФИСВУАПРОЛДЬТЗЙКЫЕГМЦЧНЯ23456789';
+    for (var i = 0; i < alphabet.length; i++) {
+      expect(format(keys[i]), alphabet[i], reason: keys[i]);
+      expect(format(keys[i].toLowerCase()), alphabet[i], reason: keys[i]);
+    }
+  });
+
+  test('Uzbek Cyrillic keys and non-letter keys', () {
+    expect(format('қўҚЎ'), 'SOSO');
+    expect(format('хъжэбюёғҳ.,-'), '');
+  });
+
+  testWidgets('the error disappears as soon as the code is edited',
+      (tester) async {
+    await boot(tester, (_) async => throw const ApiException(400, 'x'));
+    await submit(tester, 'ABCD2345');
+    final field = find.byKey(const Key('examCodeField'));
+    final error = find.byKey(const Key('examCodeError'));
+    final ctrl = tester.widget<TextField>(field).controller!;
+    // a caret/selection move (what a refocus does) is not an edit
+    ctrl.selection = const TextSelection(baseOffset: 0, extentOffset: 8);
+    await tester.pump();
+    expect(error, findsOneWidget);
+    await tester.enterText(field, 'W');
+    await tester.pump();
+    expect(error, findsNothing);
+    expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+  });
+
   testWidgets('confirm is disabled until 8 characters', (tester) async {
     await boot(tester, (_) async => _proof());
     await tester.enterText(find.byKey(const Key('examCodeField')), 'ABC');
